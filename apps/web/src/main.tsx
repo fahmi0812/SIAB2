@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthKitProvider } from '@workos-inc/authkit-react';
 import { App } from './App';
+import './styles/man1-tokens.css';
 import './styles.css';
 
 const workosClientId = import.meta.env.VITE_WORKOS_CLIENT_ID;

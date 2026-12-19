@@ -1,0 +1,445 @@
+/* MAN 1 Rokan Hulu — SIAB2 Canonical Design System Tokens & Legacy Aliases
+   Light Default (#F7F7F7 / #FFFFFF / #17592F / #F6E016) + Dark Forest 1:1 (#0F1F10 / #162A17 / #6DC484)
+   Zero-Blur, Zero-Shadow, Zero-Color-Mix, Low-RAM, WCAG AAA >= 7:1 */
+
+:root {
+  color-scheme: light;
+
+  /* ── Canonical MAN 1 Tokens (Light Default) ── */
+  --bg-ground: #F7F7F7;
+  --bg-surface: #FFFFFF;
+  --bg-raised: #EBEBEB;
+
+  --text-primary: #0D2A1C;
+  --text-muted: #36463E;
+  --text-disabled: #36463E;
+
+  --action-primary: #17592F;
+  --action-primary-hover: #104222;
+  --on-action-primary: #FFFFFF;
+  --accent-cheer: #F6E016;
+  --on-accent-cheer: #0D2A1C;
+  --streak-bg: #F6E016;
+  --streak-ink: #0D2A1C;
+  --streak-border: #0D2A1C;
+
+  /* Semantic Status Tokens (WCAG AAA >= 7:1) */
+  --status-hadir-bg: #C3EDCE;
+  --status-hadir-ink: #0D2A1C;
+  --status-telat-bg: #F6E016;
+  --status-telat-ink: #0D2A1C;
+  --status-telat-border: #0D2A1C;
+  --status-izin-bg: #D7E8F7;
+  --status-izin-ink: #0D2A1C;
+  --status-sakit-bg: #E4E1EB;
+  --status-sakit-ink: #0D2A1C;
+  --status-alpa-bg: #991B1B;
+  --status-alpa-ink: #FFFFFF;
+  --text-danger: #991B1B;
+  --bg-danger-tint: rgba(153, 27, 27, 0.07);
+  --bg-accent-tint: rgba(23, 89, 47, 0.07);
+  --bg-telat-tint: rgba(246, 224, 22, 0.16);
+  --bg-izin-tint: rgba(215, 232, 247, 0.45);
+  --bg-sakit-tint: rgba(228, 225, 235, 0.65);
+
+  /* Borders & Tactile Motion */
+  --border-subtle: rgba(13, 42, 28, 0.16);
+  --border-control: #5F6B64;
+  --border-disabled: #7A8880;
+  --tactile-edge-primary: #0D2A1C;
+  --backdrop-scrim: rgba(13, 42, 28, 0.55);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Radii & Motion */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --radius-full: 9999px;
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur-press: 120ms;
+
+  /* ── Legacy SIAB2 Variable Aliases (Light Default) ── */
+  --bg: var(--bg-ground);
+  --bg-2: var(--bg-surface);
+  --bg-3: var(--bg-raised);
+
+  --surface: var(--bg-surface);
+  --surface-solid: var(--bg-surface);
+  --surface-2: var(--bg-raised);
+  --surface-3: var(--bg-raised);
+  --surface-elevated: var(--bg-surface);
+  --surface-glass: var(--bg-surface);
+
+  --border: var(--border-subtle);
+  --border-2: var(--border-control);
+  --border-strong: var(--border-control);
+
+  --fg: var(--text-primary);
+  --fg-secondary: var(--text-primary);
+  --fg-muted: var(--text-muted);
+  --fg-dim: var(--text-muted);
+  --fg-faint: var(--text-muted);
+  --muted: var(--text-muted);
+
+  --primary: var(--action-primary);
+  --primary-2: var(--action-primary-hover);
+  --primary-3: var(--text-primary);
+  --primary-dim: var(--bg-accent-tint);
+  --primary-glow: var(--bg-accent-tint);
+  --primary-soft: var(--bg-accent-tint);
+  --accent: var(--action-primary);
+
+  --secondary: var(--status-izin-ink);
+  --secondary-2: #1E4970;
+  --secondary-3: #1E4970;
+  --secondary-dim: var(--bg-izin-tint);
+  --secondary-glow: var(--bg-izin-tint);
+  --secondary-soft: var(--status-izin-bg);
+
+  --tertiary: var(--status-sakit-ink);
+  --tertiary-2: #4A435C;
+  --tertiary-3: #4A435C;
+  --tertiary-dim: var(--bg-sakit-tint);
+  --tertiary-glow: var(--bg-sakit-tint);
+  --tertiary-soft: var(--status-sakit-bg);
+
+  --ok: var(--action-primary);
+  --ok-soft: var(--status-hadir-bg);
+  --ok-dim: var(--action-primary);
+  --ok-glow: var(--bg-accent-tint);
+
+  --warn: var(--status-telat-ink);
+  --warn-soft: var(--status-telat-bg);
+  --warn-dim: var(--status-telat-border);
+  --warn-glow: var(--bg-telat-tint);
+
+  --bad: var(--text-danger);
+  --bad-soft: var(--bg-danger-tint);
+  --bad-dim: var(--text-danger);
+  --bad-glow: var(--bg-danger-tint);
+
+  --info: #1E4970;
+  --info-soft: var(--status-izin-bg);
+  --info-dim: var(--border-control);
+  --info-glow: var(--bg-izin-tint);
+
+  /* Zero Gradients, Zero Shadows, Zero Glows */
+  --gradient-primary: none;
+  --gradient-hero: none;
+  --gradient-card: none;
+  --gradient-success: none;
+  --gradient-info: none;
+  --gradient-warn: none;
+  --gradient-bad: none;
+  --dopamine-gradient: none;
+
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-card: none;
+  --shadow-glow-primary: none;
+  --shadow-glow-secondary: none;
+  --shadow-glow-ok: none;
+
+  --glow: none;
+  --glow-primary: none;
+  --glow-secondary: none;
+  --glow-ok: none;
+  --glow-warn: none;
+
+  /* Chart Colors (Light Mode) */
+  --chart-hadir: #17592F;
+  --chart-telat: #B45309;
+  --chart-izin: #1E4970;
+  --chart-sakit: #5B4B8A;
+  --chart-alpa: #991B1B;
+  --chart-open: #17592F;
+  --chart-closed: #36463E;
+  --chart-scheduled: #1E4970;
+  --chart-missed: #991B1B;
+
+  /* Legacy Shell / Content / Login / Preview Aliases -> MAN 1 */
+  --siab2-shell-bg: var(--bg-ground);
+  --siab2-shell-bg-2: var(--bg-surface);
+  --siab2-shell-bg-3: var(--bg-raised);
+  --siab2-shell-surface: var(--bg-surface);
+  --siab2-shell-surface-strong: var(--bg-surface);
+  --siab2-shell-surface-soft: var(--bg-raised);
+  --siab2-shell-stroke: var(--border-subtle);
+  --siab2-shell-stroke-strong: var(--border-control);
+  --siab2-shell-text: var(--text-primary);
+  --siab2-shell-muted: var(--text-muted);
+  --siab2-shell-dim: var(--text-muted);
+  --siab2-shell-accent: var(--action-primary);
+  --siab2-shell-accent-2: var(--action-primary-hover);
+  --siab2-shell-accent-soft: var(--bg-accent-tint);
+  --siab2-shell-accent-glow: var(--bg-accent-tint);
+  --siab2-shell-green: var(--action-primary);
+
+  --siab2-content-radius: var(--radius-lg);
+  --siab2-content-radius-sm: var(--radius-md);
+  --siab2-content-hairline: var(--border-subtle);
+  --siab2-content-hairline-strong: var(--border-control);
+  --siab2-content-ink: var(--text-primary);
+  --siab2-content-muted: var(--text-muted);
+  --siab2-content-surface: var(--bg-surface);
+  --siab2-content-surface-soft: var(--bg-raised);
+  --siab2-content-glow: none;
+
+  --siab2-login-bg: var(--bg-ground);
+  --siab2-login-bg-soft: var(--bg-raised);
+  --siab2-login-surface: var(--bg-surface);
+  --siab2-login-surface-strong: var(--bg-surface);
+  --siab2-login-stroke: var(--border-subtle);
+  --siab2-login-stroke-strong: var(--border-control);
+  --siab2-login-text: var(--text-primary);
+  --siab2-login-muted: var(--text-muted);
+  --siab2-login-dim: var(--text-muted);
+  --siab2-login-accent-1: var(--action-primary);
+  --siab2-login-accent-2: var(--action-primary-hover);
+  --siab2-login-gradient: none;
+
+  --siab2p-bg: var(--bg-ground);
+  --siab2p-bg-soft: var(--bg-raised);
+  --siab2p-surface: var(--bg-surface);
+  --siab2p-surface-soft: var(--bg-raised);
+  --siab2p-stroke: var(--border-subtle);
+  --siab2p-stroke-strong: var(--border-control);
+  --siab2p-text: var(--text-primary);
+  --siab2p-muted: var(--text-muted);
+  --siab2p-dim: var(--text-muted);
+  --siab2p-accent-1: var(--action-primary);
+  --siab2p-accent-2: var(--action-primary-hover);
+  --siab2p-font-body: var(--font-sans);
+  --siab2p-font-display: var(--font-sans);
+}
+
+/* ── Canonical MAN 1 Dark Forest 1:1 ── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-ground: #0F1F10;
+  --bg-surface: #162A17;
+  --bg-raised: #1F3821;
+
+  --text-primary: #FFFFFF;
+  --text-muted: #C4D2C5;
+  --text-disabled: #9FB0A1;
+
+  --action-primary: #6DC484;
+  --action-primary-hover: #82D197;
+  --on-action-primary: #06140A;
+  --accent-cheer: #F6E016;
+  --on-accent-cheer: #0F1F10;
+  --streak-bg: #2A230D;
+  --streak-ink: #FDE68A;
+  --streak-border: #C8A83B;
+
+  --status-hadir-bg: #17592F;
+  --status-hadir-ink: #FFFFFF;
+  --status-telat-bg: #2A230D;
+  --status-telat-ink: #FDE68A;
+  --status-telat-border: #D4AF37;
+  --status-izin-bg: #1E4970;
+  --status-izin-ink: #FFFFFF;
+  --status-sakit-bg: #4A435C;
+  --status-sakit-ink: #FFFFFF;
+  --status-alpa-bg: #991B1B;
+  --status-alpa-ink: #FFFFFF;
+  --text-danger: #FFA8A0;
+  --bg-danger-tint: rgba(255, 168, 160, 0.12);
+  --bg-accent-tint: rgba(109, 196, 132, 0.10);
+  --bg-telat-tint: rgba(212, 175, 55, 0.14);
+  --bg-izin-tint: rgba(30, 73, 112, 0.28);
+  --bg-sakit-tint: rgba(74, 67, 92, 0.36);
+
+  --border-subtle: rgba(255, 255, 255, 0.18);
+  --border-control: #9AA39A;
+  --border-disabled: #556657;
+  --tactile-edge-primary: #0F1F10;
+  --backdrop-scrim: rgba(15, 31, 16, 0.72);
+
+  --secondary: #93C5FD;
+  --secondary-2: #BFDBFE;
+  --secondary-3: #1E4970;
+  --tertiary: #C4B5FD;
+  --tertiary-2: #DDD6FE;
+  --tertiary-3: #4A435C;
+  --info: #93C5FD;
+
+  /* Chart Colors (Dark Forest) */
+  --chart-hadir: #6DC484;
+  --chart-telat: #FDE68A;
+  --chart-izin: #93C5FD;
+  --chart-sakit: #C4B5FD;
+  --chart-alpa: #FFA8A0;
+  --chart-open: #6DC484;
+  --chart-closed: #C4D2C5;
+  --chart-scheduled: #93C5FD;
+  --chart-missed: #FFA8A0;
+}
+
+/* ── Browser Surfaces, Selection, Caret, Scrollbar, Focus ── */
+html {
+  background-color: var(--bg-ground);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scrollbar-color: var(--border-control) var(--bg-ground);
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--bg-ground);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background-color: var(--status-hadir-bg);
+  color: var(--status-hadir-ink);
+}
+
+html[data-theme="dark"] ::selection {
+  background-color: var(--action-primary);
+  color: var(--on-action-primary);
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--action-primary);
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+[tabindex="-1"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
+h1[tabindex="-1"]:focus,
+h2[tabindex="-1"]:focus,
+main[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.tabular,
+.mono,
+.stat-num,
+.kpi-value,
+.chart-ring span,
+.donut span,
+.trend-value,
+.hbar-value,
+.stacked-legend b,
+.donut-legend b {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── MAN 1 Logo Badge ── */
+.school-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-control);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.school-logo-badge img {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  display: block;
+}
+
+html[data-theme="dark"] .school-logo-badge {
+  background-color: #D8E2DC;
+}
+
+/* ── Pure-CSS Theme Toggle Icons ── */
+.icon-sun {
+  display: none;
+}
+
+.icon-moon {
+  display: block;
+}
+
+html[data-theme="dark"] .icon-sun {
+  display: block;
+}
+
+html[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border-width: 1px 1px 3px 1px;
+  border-style: solid;
+  border-color: var(--border-control);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--dur-press) var(--ease-press),
+              border-bottom-color var(--dur-press) var(--ease-press),
+              background-color var(--dur-press) var(--ease-press);
+}
+
+.theme-toggle-btn:hover {
+  background-color: var(--bg-raised);
+}
+
+.theme-toggle-btn:active {
+  transform: translateY(2px);
+  border-bottom-color: var(--bg-raised);
+}
+
+/* ── Color-Blind-Safe Status Pill Code Badge ── */
+.status-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  border: 1px solid currentColor;
+  font-variant-numeric: tabular-nums;
+}
