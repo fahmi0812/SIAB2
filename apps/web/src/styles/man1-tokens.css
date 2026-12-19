@@ -443,3 +443,26 @@ html[data-theme="dark"] .icon-moon {
   border: 1px solid currentColor;
   font-variant-numeric: tabular-nums;
 }
+
+/* ── SVG ProgressRing & StatusDonut Layout ── */
+.chart-ring.chart-ring-svg,
+.donut.donut-svg {
+  position: relative;
+  background: transparent;
+}
+
+.chart-ring.chart-ring-svg svg,
+.donut.donut-svg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.chart-ring.chart-ring-svg span,
+.donut.donut-svg span {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}

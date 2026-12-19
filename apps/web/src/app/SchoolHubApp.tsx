@@ -37,7 +37,8 @@ import {
 } from 'lucide-react';
 import { API_BASE, AUTH_EXPIRED_EVENT, apiFetch, defaultPathFor, go, normalizeRole, readStoredUser, USER_KEY } from './api';
 import { ConfirmDialog, riskConfirm, setRiskConfirmHandler } from './confirm';
-import { Avatar, Btn, Card, EmptyState, Field, IconBtn, PageHead, TextInput, ToastHost } from './ui';
+import { Avatar, Btn, Card, EmptyState, Field, IconBtn, PageHead, TextInput, ThemeToggleButton, ToastHost } from './ui';
+import { useTheme } from './theme';
 import type { ConfirmDialogState, Role, ToastMessage, User } from './types';
 import { WorkOSLoginHandler, WorkOSSSOButton } from './workos-auth';
 import { BRAND } from './branding';
@@ -464,15 +465,18 @@ function LoginScreen({ onLogin, showSso = false, mode = 'default' }: { onLogin: 
           <div className="login-left-content siab2-login-visual-content" tabIndex={0}>
             <div className="login-topbar siab2-login-brandbar">
               <div className="siab2-login-brand-lockup">
-                <div className="brand-mark login-brand-mark siab2-login-logo-frame">
-                  <img className="brand-logo" src="/logoman1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
+                <div className="school-logo-badge brand-mark login-brand-mark siab2-login-logo-frame">
+                  <img className="brand-logo" src="/assets/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
                 </div>
                 <div>
                   <div className="login-brand-name login-brand-name-long siab2-login-brand-name">{BRAND.shortName}</div>
                   <div className="login-brand-sub siab2-login-brand-sub">{BRAND.fullName}</div>
                 </div>
               </div>
-              <a className="siab2-login-official-link" href={CANONICAL_SIAB2_PATH}>Tentang SIAB2 ↗</a>
+              <div className="siab2-login-header-actions">
+                <a className="siab2-login-official-link" href={CANONICAL_SIAB2_PATH}>Tentang SIAB2 ↗</a>
+                <ThemeToggleButton />
+              </div>
             </div>
 
             <div className="siab2-login-visual-main">
@@ -539,9 +543,12 @@ function LoginScreen({ onLogin, showSso = false, mode = 'default' }: { onLogin: 
           <form className="login-card siab2-login-card" onSubmit={submit}>
             {isScoped && (
               <div className="siab2-scoped-login-lockup">
-                <span className="siab2-scoped-login-logo"><img src="/logoman1.jpeg" alt="Logo MAN 1 Rokan Hulu" /></span>
+                <span className="school-logo-badge siab2-scoped-login-logo"><img src="/assets/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" /></span>
                 <span className="siab2-scoped-login-brand"><strong>SIAB2</strong><small>{BRAND.fullName}</small></span>
-                <a className="siab2-scoped-login-link" href={CANONICAL_SIAB2_PATH}>Tentang SIAB2 ↗</a>
+                <div className="siab2-login-header-actions">
+                  <a className="siab2-scoped-login-link" href={CANONICAL_SIAB2_PATH}>Tentang SIAB2 ↗</a>
+                  <ThemeToggleButton />
+                </div>
               </div>
             )}
             <div className="siab2-login-card-status">{!isScoped && <span />} Akses aman untuk {loginAreaLabel(role)}</div>
@@ -650,13 +657,14 @@ function PasswordChangeScreen({ onChanged }: { onChanged: () => void }) {
           <div className="siab2-login-grid" aria-hidden="true" />
           <div className="siab2-login-orbit siab2-login-orbit-one" aria-hidden="true" />
           <div className="siab2-login-brand-lockup siab2-login-password-brand">
-            <div className="brand-mark login-brand-mark siab2-login-logo-frame">
-              <img className="brand-logo" src="/logoman1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
+            <div className="school-logo-badge brand-mark login-brand-mark siab2-login-logo-frame">
+              <img className="brand-logo" src="/assets/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
             </div>
             <div>
               <div className="login-brand-name login-brand-name-long siab2-login-brand-name">{BRAND.shortName}</div>
               <div className="login-brand-sub siab2-login-brand-sub">{BRAND.fullName}</div>
             </div>
+            <ThemeToggleButton />
           </div>
           <div className="siab2-login-password-copy">
             <div className="eyebrow siab2-login-eyebrow"><span className="dot" /> PROTEKSI AKUN</div>
@@ -699,8 +707,8 @@ function Sidebar({ user, path, onLogout, isOpen, onClose }: { user: User; path: 
     <aside className={`side siab2-sidebar${isOpen ? ' side-open siab2-sidebar-open' : ''}`} aria-label="Navigasi utama" data-role={navKeyForRole(user?.role)}>
       <div className="siab2-sidebar-aura" aria-hidden="true" />
       <div className="brand siab2-sidebar-brand">
-        <div className="brand-mark siab2-sidebar-brand-mark">
-          <img className="brand-logo" src="/logoman1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
+        <div className="school-logo-badge brand-mark siab2-sidebar-brand-mark">
+          <img className="brand-logo" src="/assets/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
         </div>
         <div className="brand-text siab2-sidebar-brand-text">
           <div className="siab2-sidebar-kicker">Portal Resmi SIAB2</div>
@@ -870,6 +878,7 @@ function TopBar({ crumbs, path, user, onOpenTutorial, onToggleSidebar, onLogout,
         <span className="connection-lamp" aria-hidden="true" />
         <span>{currentRoleLabel} {roleStatus}</span>
       </div>
+      <ThemeToggleButton />
       <IconBtn label="Lihat tutorial" data-tour="tutorial-button" onClick={onOpenTutorial}><BookOpen size={16} /></IconBtn>
       <span className="notif-wrapper" data-tour="notifications"><IconBtn label={notificationLabel} onClick={() => { const area = normalizeRole(user?.role, 'admin'); go(area === 'guru' ? '/guru/notifikasi' : area === 'pegawai' ? '/pegawai/notifikasi' : area === 'siswa' ? '/siswa/notifikasi' : '/admin/notifications'); }}>
         <Bell size={16} />
@@ -1134,11 +1143,11 @@ function App() {
   };
   const removeToast = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id));
   useEffect(() => { const onPop = () => setPath(window.location.pathname === '/' ? '' : window.location.pathname); window.addEventListener('popstate', onPop); return () => window.removeEventListener('popstate', onPop); }, []);
+  useTheme();
   useEffect(() => {
     if (isLegacySiab2RoutePath(path)) go(CANONICAL_SIAB2_PATH);
     if (path === LOGIN_PATH) go(SIAB2_LOGIN_PATH);
   }, [path]);
-  useEffect(() => { document.documentElement.setAttribute('data-theme', 'dark'); }, []);
   useEffect(() => {
     if (!SSO_ENABLED) return;
     let cancelled = false;
