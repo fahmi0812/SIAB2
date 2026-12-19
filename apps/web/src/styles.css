@@ -390,14 +390,14 @@ label, .field-label { display: block; font-size: var(--text-xs); font-weight: va
 }
 
 .siab2-confirm-close {
-  color: rgba(241, 247, 255, 0.72);
+  color: var(--text-muted);
   border-color: var(--border-subtle);
 }
 
 .siab2-confirm-description {
   margin: 0;
   padding: 0 22px 22px 80px;
-  color: rgba(232, 242, 252, 0.72);
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -407,8 +407,8 @@ label, .field-label { display: block; font-size: var(--text-xs); font-weight: va
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 22px 22px;
-  border-top: 1px solid var(--bg-accent-tint);
-  background: rgba(255,255,255,0.028);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .siab2-confirm-actions .btn {
@@ -418,16 +418,15 @@ label, .field-label { display: block; font-size: var(--text-xs); font-weight: va
 }
 
 .siab2-confirm-primary.btn.primary {
-  border-color: var(--border-control);
-  background: linear-gradient(135deg, var(--action-primary), var(--action-primary-hover));
-  color: #06101b;
-  
+  border-color: var(--action-primary);
+  background: var(--action-primary);
+  color: var(--on-action-primary);
 }
 
 .siab2-confirm-secondary.btn.ghost {
-  color: rgba(241, 247, 255, 0.78);
-  border-color: var(--border-subtle);
-  background: rgba(255,255,255,0.045);
+  color: var(--text-primary);
+  border-color: var(--border-control);
+  background: var(--bg-surface);
 }
 
 @media (max-width: 520px) {
@@ -887,7 +886,7 @@ label, .field-label { display: block; font-size: var(--text-xs); font-weight: va
 .dashboard-mini-row:hover { border-color: var(--border-2); background: rgba(255,255,255,.05); }
 .dashboard-mini-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .dashboard-mini-main b { display: block; color: var(--fg); font-size: var(--text-sm); }
-.dashboard-mini-main span, .dashboard-mini-side { color: var(--fg-muted); font-size: var(--text-xs); }
+.dashboard-mini-main > div > span, .dashboard-mini-side { color: var(--fg-muted); font-size: var(--text-xs); }
 .dashboard-list-empty, .empty { display: grid; place-items: center; gap: 9px; padding: 28px 18px; text-align: center; color: var(--fg-muted); border: 1px dashed var(--border); border-radius: var(--radius-lg); background: rgba(255,255,255,.025); }
 .empty b { color: var(--fg); font-size: var(--text-md); }
 .empty .app-state-icon { color: var(--fg-muted); background: rgba(255,255,255,.035); }
@@ -2576,24 +2575,17 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 /* Scoped login: restrained institutional surface for a frequent, task-first flow. */
 .siab2-login-page-scoped {
-  --siab2-login-text: #17231f;
-  --siab2-login-muted: #46564f;
-  --siab2-login-dim: #68766f;
-  --siab2-login-accent-1: #176149;
-  --siab2-login-accent-2: #0f4b38;
-  --siab2-login-gradient: linear-gradient(135deg, #176149, #0f4b38);
-  background:
-    radial-gradient(circle at 50% -18%, rgba(105, 171, 147, 0.24), transparent 34rem),
-    linear-gradient(145deg, #071713 0%, #0b211b 52%, #071512 100%);
+  --siab2-login-text: var(--text-primary);
+  --siab2-login-muted: var(--text-muted);
+  --siab2-login-dim: var(--text-muted);
+  --siab2-login-accent-1: var(--action-primary);
+  --siab2-login-accent-2: var(--action-primary-hover);
+  --siab2-login-gradient: none;
+  background: var(--bg-ground);
 }
 
 .siab2-login-page-scoped::before {
-  opacity: 0.32;
-  background:
-    linear-gradient(115deg, transparent 0 48%, rgba(255, 255, 255, 0.045) 48.1% 48.3%, transparent 48.4%),
-    linear-gradient(25deg, transparent 0 64%, rgba(255, 255, 255, 0.025) 64.1% 64.3%, transparent 64.4%);
-  background-size: 19rem 19rem, 23rem 23rem;
-  filter: none;
+  display: none;
 }
 
 .siab2-login-page-scoped::after,
@@ -2615,14 +2607,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-login-page-scoped .siab2-login-card {
   max-width: 500px;
-  border-color: rgba(255, 255, 255, 0.7);
+  border-color: var(--border-subtle);
   border-radius: 20px;
   padding: 28px 32px 26px;
-  color: var(--siab2-login-text);
-  background: #f6f8f5;
-  
-  
-  
+  color: var(--text-primary);
+  background: var(--bg-surface);
   animation: none;
 }
 
@@ -2635,17 +2624,16 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   gap: 13px;
   margin-bottom: 26px;
   padding-bottom: 20px;
-  border-color: #d9dfdb;
+  border-color: var(--border-subtle);
 }
 
 .siab2-login-page-scoped .siab2-scoped-login-logo {
   width: 48px;
   height: 48px;
   padding: 5px;
-  border-color: #cbd5cf;
+  border-color: var(--border-control);
   border-radius: 12px;
-  background: #fff;
-  
+  background: #FFFFFF;
 }
 
 .siab2-login-page-scoped .siab2-scoped-login-logo img {
@@ -2653,15 +2641,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-login-page-scoped .siab2-scoped-login-brand strong {
-  color: #10241d;
+  color: var(--text-primary);
   font-size: 19px;
   letter-spacing: 0.12em;
 }
 
 .siab2-login-page-scoped .siab2-scoped-login-brand small {
-  color: #53635c;
+  color: var(--text-muted);
   font-size: 11px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: none;
 }
@@ -2670,20 +2658,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: #355148;
+  color: var(--action-primary);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
   text-decoration: underline;
-  text-decoration-color: #a8b7b0;
+  text-decoration-color: var(--border-control);
   text-underline-offset: 4px;
   text-transform: none;
 }
 
 .siab2-login-page-scoped .siab2-scoped-login-link:hover,
 .siab2-login-page-scoped .siab2-scoped-login-link:focus-visible {
-  color: #0f4b38;
-  outline: 2px solid #2c745c;
+  color: var(--action-primary-hover);
+  outline: 3px solid var(--action-primary);
   outline-offset: 3px;
 }
 
@@ -2692,7 +2680,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   border: 0;
   border-radius: 0;
   padding: 0;
-  color: #28634f;
+  color: var(--action-primary);
   background: transparent;
   font-size: 12px;
   font-weight: 700;
@@ -2706,8 +2694,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   height: 7px;
   margin-right: 8px;
   border-radius: 50%;
-  background: #278560;
-  
+  background: var(--action-primary);
 }
 
 .siab2-login-page-scoped .siab2-login-card-header {
@@ -2715,19 +2702,19 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-login-page-scoped .siab2-login-card-kicker {
-  color: #5d6d66;
+  color: var(--action-primary);
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .siab2-login-page-scoped .siab2-login-card-header h2 {
   margin-top: 8px;
-  color: #12231d;
+  color: var(--text-primary);
   font-family: inherit;
   font-size: 31px;
   font-style: normal;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.12;
 }
@@ -2735,14 +2722,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-login-page-scoped .siab2-login-card-header p {
   max-width: 44ch;
   margin-top: 9px;
-  color: #52615b;
+  color: var(--text-muted);
   font-size: 14px;
   font-weight: 400;
   line-height: 1.55;
 }
 
 .siab2-login-page-scoped .siab2-login-role-label {
-  color: #33483f;
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0;
@@ -2751,40 +2738,39 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-login-page-scoped .siab2-login-role-tabs {
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
   margin: 9px 0 24px;
-  padding: 4px;
-  border-color: #d6ddd8;
+  padding: 5px;
+  border: 1px solid var(--border-subtle);
   border-radius: 12px;
-  background: #e9eeea;
+  background: var(--bg-raised);
 }
 
 .siab2-login-page-scoped .siab2-login-role-option {
   min-width: 0;
-  min-height: 42px;
-  border: 0;
+  min-height: 44px;
+  border: 1px solid transparent;
   border-radius: 9px;
   padding: 0 8px;
-  color: #46564f;
+  color: var(--text-primary);
   background: transparent;
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .siab2-login-page-scoped .siab2-login-role-option.ghost:hover,
 .siab2-login-page-scoped .siab2-login-role-option.ghost:focus-visible {
-  border-color: transparent;
-  color: #173a2e;
-  background: rgba(255, 255, 255, 0.72);
-  outline: 2px solid #4d826f;
+  border-color: var(--border-control);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  outline: 3px solid var(--action-primary);
   outline-offset: -2px;
 }
 
 .siab2-login-page-scoped .siab2-login-role-option.primary {
-  border-color: transparent;
-  color: #fff;
-  background: #176149;
-  
+  border-color: var(--action-primary);
+  color: var(--on-action-primary);
+  background: var(--action-primary);
 }
 
 .siab2-login-page-scoped .siab2-login-form-fields {
@@ -2793,62 +2779,58 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-login-page-scoped .field-label {
   margin-bottom: 7px;
-  color: #2d4038;
+  color: var(--text-primary);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .siab2-login-page-scoped .input {
   min-height: 52px;
-  border-color: #cbd4ce;
+  border-color: var(--border-control);
   border-radius: 10px;
-  color: #17231f;
-  background: #fff;
-  
+  color: var(--text-primary);
+  background: var(--bg-surface);
 }
 
 .siab2-login-page-scoped .input > svg {
-  color: #617069;
+  color: var(--text-muted);
 }
 
 .siab2-login-page-scoped .input input {
-  color: #17231f;
+  color: var(--text-primary);
   font-size: 14px;
 }
 
 .siab2-login-page-scoped .input input::placeholder {
-  color: #68766f;
+  color: var(--text-muted);
   opacity: 1;
 }
 
 .siab2-login-page-scoped .input:hover {
-  border-color: #9caaa3;
+  border-color: var(--action-primary);
 }
 
 .siab2-login-page-scoped .input:focus-within {
-  border-color: #176149;
-  background: #fff;
-  
+  border-color: var(--action-primary);
+  background: var(--bg-surface);
 }
 
 .siab2-login-page-scoped .input:has(input:valid:not(:placeholder-shown)) {
-  border-color: #87a296;
+  border-color: var(--border-control);
 }
 
 .siab2-login-page-scoped .siab2-login-pw-toggle {
-  color: #53635c;
+  color: var(--text-muted);
 }
 
 .siab2-login-page-scoped .siab2-login-pw-toggle:hover,
 .siab2-login-page-scoped .siab2-login-pw-toggle:focus-visible {
-  color: #0f4b38;
-  background: #e6eee9;
-  outline: 2px solid #4d826f;
+  color: var(--text-primary);
+  background: var(--bg-raised);
+  outline: 3px solid var(--action-primary);
   outline-offset: -2px;
 }
 
-/* Remember credentials: light-card checkbox must not inherit page color-scheme:dark
-   (native control otherwise paints as a solid black square on #f6f8f5). */
 .siab2-login-remember {
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
@@ -2857,7 +2839,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   margin-top: 2px;
   cursor: pointer;
   user-select: none;
-  color: var(--siab2-login-muted);
+  color: var(--text-muted);
 }
 
 .siab2-login-remember-input {
@@ -2871,10 +2853,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   margin: 2px 0 0;
   padding: 0;
   flex: 0 0 auto;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: 1.5px solid var(--border-control);
   border-radius: 4px;
-  background: transparent;
-  accent-color: var(--siab2-login-accent-2, var(--action-primary-hover));
+  background: var(--bg-surface);
+  accent-color: var(--action-primary);
   color-scheme: inherit;
   cursor: pointer;
 }
@@ -2888,23 +2870,23 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-login-remember-title {
-  color: var(--siab2-login-text);
-  font-weight: 650;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .siab2-login-remember-hint {
-  color: var(--siab2-login-dim);
+  color: var(--text-muted);
   font-size: 12px;
   line-height: 1.4;
 }
 
 .siab2-login-remember:focus-within .siab2-login-remember-input {
-  outline: 2px solid var(--border-control);
+  outline: 3px solid var(--action-primary);
   outline-offset: 2px;
 }
 
 .siab2-login-page-scoped .siab2-login-remember {
-  color: #46564f;
+  color: var(--text-muted);
 }
 
 .siab2-login-page-scoped .siab2-login-remember-input {
@@ -2912,25 +2894,24 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   height: 18px;
   min-width: 18px;
   min-height: 18px;
-  border: 1.5px solid #9caaa3;
+  border: 1.5px solid var(--border-control);
   border-radius: 4px;
-  background: #fff;
-  accent-color: #176149;
-  /* Force light native chrome so box is visible on the cream card. */
+  background: var(--bg-surface);
+  accent-color: var(--action-primary);
   color-scheme: inherit;
 }
 
 .siab2-login-page-scoped .siab2-login-remember-title {
-  color: #2d4038;
-  font-weight: 650;
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .siab2-login-page-scoped .siab2-login-remember-hint {
-  color: #66746d;
+  color: var(--text-muted);
 }
 
 .siab2-login-page-scoped .siab2-login-remember:focus-within .siab2-login-remember-input {
-  outline: 2px solid #4d826f;
+  outline: 3px solid var(--action-primary);
   outline-offset: 2px;
 }
 
@@ -3070,7 +3051,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-preview img,
 .siab2-preview video,
-.siab2-preview svg {
+.siab2-preview svg:not(.icon-sun):not(.icon-moon) {
   display: block;
 }
 
@@ -3266,17 +3247,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2p-nav-link:hover,
 .siab2p-nav-link:focus-visible,
 .siab2p-nav-link-active {
-  color: var(--action-primary);
-  border-color: var(--border-control);
-  background: var(--border-subtle);
-  
-  outline: none;
+  color: var(--text-primary);
+  border-color: var(--action-primary);
+  background: var(--bg-raised);
+}
+
+.siab2p-nav-link:focus-visible {
+  outline: 3px solid var(--action-primary);
+  outline-offset: 2px;
 }
 
 .siab2p-nav-link-active {
-  border-color: var(--border-control) !important;
-  background: var(--bg-raised) !important;
-  color: var(--action-primary) !important;
+  border-color: var(--action-primary) !important;
+  background: var(--bg-accent-tint) !important;
+  color: var(--text-primary) !important;
 }
 
 .siab2p-nav-actions {
@@ -3291,13 +3275,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  border-radius: 999px;
-  padding: 4px;
-  color: var(--siab2p-text);
+  border-radius: var(--radius-md);
+  padding: 0 16px;
+  color: var(--on-action-primary);
   font-size: 12px;
   font-weight: 700;
-  background: var(--bg-surface);
-  
+  background: var(--action-primary);
   white-space: nowrap;
 }
 
@@ -3306,9 +3289,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   align-items: center;
   justify-content: center;
   min-height: 36px;
-  border-radius: 999px;
-  padding: 0 16px;
-  background: var(--bg-raised);
+  padding: 0;
+  background: transparent;
+  color: inherit;
 }
 
 .siab2p-menu-toggle {
@@ -3582,17 +3565,34 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease, opacity 220ms ease;
 }
 
-.siab2p-button:hover,
+.siab2p-button:hover {
+  opacity: 0.96;
+}
+
 .siab2p-button:focus-visible {
-  transform: scale(1.045);
-  outline: none;
+  outline: 3px solid var(--action-primary);
+  outline-offset: 2px;
 }
 
 .siab2p-button-solid {
   min-width: 182px;
   color: var(--on-action-primary) !important;
-  background: var(--bg-surface) !important;
-  
+  background: var(--action-primary) !important;
+  border-width: 1px 1px 3px 1px;
+  border-style: solid;
+  border-color: var(--action-primary);
+  border-bottom-color: var(--tactile-edge-primary);
+}
+
+.siab2p-button-solid:hover,
+.siab2p-button-solid:focus-visible {
+  background: var(--action-primary-hover) !important;
+  border-color: var(--action-primary-hover);
+}
+
+.siab2p-button-solid:active {
+  transform: translateY(2px);
+  border-bottom-color: var(--action-primary);
 }
 
 .siab2p-button-outline {
@@ -3668,11 +3668,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2p-photo-sheen {
-  position: absolute;
-  inset: 10px;
-  border-radius: 20px;
-  background: var(--bg-surface);
-  pointer-events: none;
+  display: none;
 }
 
 .siab2p-photo-badge {
@@ -3680,57 +3676,57 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   top: 24px;
   left: 24px;
   z-index: 2;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--border-control);
   border-radius: 999px;
   background: var(--bg-surface);
   color: var(--text-primary);
   padding: 8px 12px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   line-height: 1;
   text-transform: uppercase;
-  
-  
-  
 }
 
 .siab2p-photo-caption {
   position: absolute;
-  right: 24px;
-  bottom: 24px;
-  left: 24px;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
   z-index: 2;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  color: var(--siab2p-text);
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .siab2p-photo-caption span,
 .siab2p-photo-meta span {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .siab2p-photo-caption span {
-  color: var(--text-primary);
+  color: var(--text-muted);
 }
 
 .siab2p-photo-caption strong {
-  max-width: 20ch;
+  max-width: 22ch;
   color: var(--text-primary);
   font-family: var(--siab2p-font-display);
-  font-size: clamp(20px, 2vw, 28px);
-  font-style: italic;
+  font-size: clamp(16px, 1.7vw, 22px);
+  font-style: normal;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   text-align: right;
-  text-shadow: 0 10px 28px rgba(0,0,0,0.58);
 }
 
 .siab2p-photo-meta {
@@ -4118,14 +4114,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   border-radius: inherit;
 }
 .siab2p-bar-emerald { color: var(--action-primary) !important; }
-.siab2p-bar-orange { color: #fb923c !important; }
-.siab2p-bar-rose { color: #fb7185 !important; }
+.siab2p-bar-orange { color: var(--chart-telat) !important; }
+.siab2p-bar-rose { color: var(--text-danger) !important; }
 .siab2p-chart-line b.siab2p-bar-emerald,
-.siab2p-parallax-progress b.siab2p-bar-emerald { background: var(--action-primary); }
+.siab2p-parallax-progress b.siab2p-bar-emerald { background: var(--chart-hadir); }
 .siab2p-chart-line b.siab2p-bar-sky,
-.siab2p-parallax-progress b.siab2p-bar-sky { background: #38bdf8; }
-.siab2p-chart-line b.siab2p-bar-orange { background: #fb923c; }
-.siab2p-parallax-progress b.siab2p-bar-rose { background: #fb7185; }
+.siab2p-parallax-progress b.siab2p-bar-sky { background: var(--chart-izin); }
+.siab2p-chart-line b.siab2p-bar-orange { background: var(--chart-telat); }
+.siab2p-parallax-progress b.siab2p-bar-rose { background: var(--chart-alpa); }
 
 .siab2p-module-timeline-head {
   border-bottom: 1px solid rgba(255,255,255,0.08);
@@ -4435,8 +4431,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2p-footer-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .siab2p-footer-primary,
 .siab2p-footer-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; padding: 0 22px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
-.siab2p-footer-primary { color: var(--on-action-primary) !important; background: var(--bg-surface); }
-.siab2p-footer-secondary { border: 1px solid var(--siab2p-stroke); color: var(--siab2p-text) !important; }
+.siab2p-footer-primary {
+  color: var(--on-action-primary) !important;
+  background: var(--action-primary) !important;
+  border-width: 1px 1px 3px 1px;
+  border-style: solid;
+  border-color: var(--action-primary);
+  border-bottom-color: var(--tactile-edge-primary);
+}
+.siab2p-footer-primary:hover,
+.siab2p-footer-primary:focus-visible {
+  background: var(--action-primary-hover) !important;
+  border-color: var(--action-primary-hover);
+}
+.siab2p-footer-secondary { border: 1px solid var(--border-control); color: var(--text-primary) !important; background: var(--bg-surface); }
 .siab2p-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-top: 1px solid var(--siab2p-stroke); padding-top: 32px; color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
 .siab2p-footer-bottom strong { display: inline-flex; align-items: center; gap: 9px; font-weight: 500; }
 .siab2p-footer-bottom em { color: var(--text-muted); font-style: normal; margin-inline: 5px; }
@@ -4931,22 +4939,22 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-topbar-status span:last-child {
-  color: rgba(241, 247, 255, 0.82);
-  font: 750 11px/1.1 var(--font-mono);
+  color: var(--text-primary);
+  font: 700 11px/1.1 var(--font-mono);
   letter-spacing: 0.06em;
 }
 
 .siab2-topbar > .btn.icon,
 .siab2-topbar .notif-wrapper .btn.icon {
-  border-color: var(--border-subtle);
-  background: rgba(255,255,255,0.055);
-  color: rgba(241, 247, 255, 0.78);
+  border-color: var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .siab2-topbar > .btn.icon:hover,
 .siab2-topbar .notif-wrapper .btn.icon:hover {
-  color: #ffffff;
-  background: var(--bg-accent-tint);
+  color: var(--text-primary);
+  background: var(--bg-raised);
 }
 
 .siab2-topbar .notif-badge {
@@ -5041,13 +5049,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-shell .siab2-topbar-profile-menu button {
-  color: rgba(241, 247, 255, 0.82);
+  color: var(--text-primary);
 }
 
 .siab2-shell .siab2-topbar-profile-menu button:hover,
 .siab2-shell .siab2-topbar-profile-menu button:focus-visible {
-  color: #ffffff;
-  background: var(--bg-accent-tint);
+  color: var(--text-primary);
+  background: var(--bg-raised);
 }
 
 .siab2-shell .page-head {
@@ -5111,6 +5119,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 @media (max-width: 1320px) {
   .siab2-topbar-crumb,
   .siab2-topbar .live-clock,
+  .siab2-topbar [data-tour="clock"],
   .siab2-topbar-user-copy {
     display: none;
   }
@@ -5121,8 +5130,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   }
 
   .siab2-topbar-user-trigger {
-    width: 42px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
     padding: 4px;
+    justify-content: center;
   }
 }
 
@@ -5203,7 +5216,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     white-space: nowrap;
   }
 
-  .siab2-topbar .live-clock {
+  .siab2-topbar .live-clock,
+  .siab2-topbar [data-tour="clock"] {
     display: none;
   }
 
@@ -5219,13 +5233,18 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 @media (max-width: 560px) {
   .siab2-topbar-status,
+  .siab2-topbar [data-tour="clock"],
   .siab2-topbar-user-copy {
     display: none;
   }
 
   .siab2-topbar-user-trigger {
-    width: 42px;
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
     padding: 4px;
+    justify-content: center;
   }
 
   .siab2-topbar-page-context {
@@ -5365,20 +5384,20 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-stat-card .stat-num {
-  color: #f8fbff;
+  color: var(--text-primary);
   font-size: clamp(25px, 2.15vw, 34px);
   line-height: 1;
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-stat-card .stat-label {
-  color: rgba(226, 238, 248, 0.72);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-size: 10.5px;
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-stat-card .stat-delta {
-  color: rgba(226, 238, 248, 0.66);
+  color: var(--text-muted);
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-stat-card.ok .stat-icon,
@@ -5400,10 +5419,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-shell .siab2-shell-page-wrap .table-wrap {
   max-width: 100%;
   border-color: var(--border-subtle);
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(10, 20, 32, 0.72), rgba(5, 10, 18, 0.66));
-  
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-data-table,
@@ -5414,20 +5431,19 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-shell .siab2-shell-page-wrap .siab2-data-table th,
 .siab2-shell .siab2-shell-page-wrap .data-table th {
   padding: 11px 12px;
-  color: rgba(209, 227, 243, 0.70);
-  background:
-    linear-gradient(180deg, var(--bg-accent-tint), var(--bg-accent-tint));
+  color: var(--text-muted);
+  background: var(--bg-raised);
   border-bottom: 1px solid var(--border-subtle);
   text-transform: uppercase;
-  letter-spacing: 0.105em;
-  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  font-size: 11px;
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-data-table td,
 .siab2-shell .siab2-shell-page-wrap .data-table td {
   padding: 12px;
-  border-bottom-color: var(--bg-accent-tint);
-  color: rgba(244, 249, 255, 0.91);
+  border-bottom-color: var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-data-table tbody tr:nth-child(even) td,
@@ -5485,9 +5501,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-form-label {
-  color: rgba(226, 238, 248, 0.72);
-  font-size: 11.5px;
-  letter-spacing: 0.055em;
+  color: var(--text-primary);
+  font-size: 12px;
+  letter-spacing: 0.04em;
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-input,
@@ -5576,7 +5592,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-shell .siab2-shell-page-wrap .master-data-tab-group-label,
 .siab2-shell .siab2-shell-page-wrap .tab-label {
-  color: rgba(226, 238, 248, 0.58);
+  color: var(--text-muted);
 }
 
 .siab2-shell .siab2-shell-page-wrap .siab2-action-button.primary,
@@ -5791,16 +5807,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     min-width: 0;
     gap: 0;
     padding: 12px;
-    border: 1px solid var(--bg-accent-tint);
-    border-radius: 18px;
-    background:
-      linear-gradient(180deg, rgba(13, 25, 39, 0.78), rgba(5, 11, 19, 0.72));
-    
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
   }
 
   .siab2-shell .siab2-shell-page-wrap .siab2-data-table tbody tr:hover,
   .siab2-shell .siab2-shell-page-wrap .data-table tbody tr:hover {
-    
+    background: var(--bg-raised);
   }
 
   .siab2-shell .siab2-shell-page-wrap .siab2-data-table tbody tr:nth-child(even) td,
@@ -5819,8 +5833,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     width: 100%;
     padding: 9px 0;
     border: 0;
-    border-bottom: 1px solid var(--bg-accent-tint);
-    color: rgba(244, 249, 255, 0.92);
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
     text-align: left;
   }
 
@@ -5835,10 +5849,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     min-width: 0;
     max-width: 100%;
     flex: none;
-    color: rgba(190, 213, 235, 0.72);
-    font-size: 10px;
+    color: var(--text-muted);
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.115em;
+    letter-spacing: 0.08em;
     line-height: 1.35;
     text-transform: uppercase;
     overflow-wrap: anywhere;
@@ -5854,7 +5868,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     justify-content: flex-start;
     align-items: flex-start;
     gap: 7px;
-    color: rgba(248, 251, 255, 0.94);
+    color: var(--text-primary);
     line-height: 1.45;
     text-align: left;
     overflow: visible;
@@ -6811,6 +6825,19 @@ body,
   font-weight: 700;
 }
 
+html[data-theme="dark"] .nav-item.active,
+html[data-theme="dark"] .siab2-sidebar-nav-item.active,
+html[data-theme="dark"] .siab2-sidebar-nav-item-active {
+  color: var(--text-primary);
+}
+
+.ava,
+.ava.sm {
+  background: var(--bg-raised) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-control) !important;
+}
+
 .siab2-sidebar-nav-item.active .siab2-sidebar-nav-icon,
 .siab2-sidebar-nav-item-active .siab2-sidebar-nav-icon {
   background: var(--action-primary);
@@ -7089,8 +7116,8 @@ html[data-theme="dark"] .siab2-action-button:disabled {
 }
 
 .btn.sm {
-  min-height: 40px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 8px 12px;
 }
 
 .btn.icon {
@@ -7672,7 +7699,12 @@ select optgroup,
   color: var(--text-muted);
 }
 
-.siab2-preview .siab2p-nav-link-active,
+.siab2-preview .siab2p-nav-link-active {
+  color: var(--text-primary);
+  background: var(--bg-accent-tint);
+  border-color: var(--action-primary);
+}
+
 .siab2-preview .siab2p-eyebrow,
 .siab2-preview .siab2p-contact-card strong {
   color: var(--action-primary);
@@ -7686,6 +7718,11 @@ select optgroup,
   border-color: var(--action-primary);
   border-bottom-color: var(--tactile-edge-primary);
   border-radius: var(--radius-md);
+}
+
+.siab2-preview .siab2p-nav-cta span {
+  background: transparent;
+  color: inherit;
 }
 
 .siab2-preview .siab2p-nav-cta:hover {
