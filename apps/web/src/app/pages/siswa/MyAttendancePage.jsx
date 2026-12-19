@@ -46,7 +46,7 @@ function AttendanceTable({ rows }) {
       header: 'Tanggal / Waktu',
       render: (r) => {
         const ts = r.at || r.startsAt || r.date || r.createdAt;
-        return ts ? formatDateTime(ts) : '—';
+        return <span className="tabular">{ts ? formatDateTime(ts) : '—'}</span>;
       }
     },
     {
@@ -67,7 +67,7 @@ function AttendanceTable({ rows }) {
       header: 'Status',
       render: (r) => {
         const s = r.status || r.attendanceStatus || r.presenceStatus || r.keterangan;
-        return s ? <StatusPill status={s} /> : <span style={{ color: 'var(--fg-faint)' }}>—</span>;
+        return s ? <StatusPill status={s} /> : <span className="muted">—</span>;
       }
     },
     {
@@ -75,7 +75,7 @@ function AttendanceTable({ rows }) {
       render: (r) => {
         const note = r.note || r.reason || r.keterangan;
         if (!note || typeof note !== 'string') return '—';
-        return <span style={{ color: 'var(--fg-muted)', fontSize: '12px' }}>{note}</span>;
+        return <span className="muted" style={{ fontSize: '12px' }}>{note}</span>;
       }
     }
   ];
@@ -123,24 +123,89 @@ function safeStudentTodayStatus() {
 }
 
 function StudentStatusIcon({ status }) {
-  if (status === 'DONE') return <CheckCircle2 size={18} />;
-  if (status === 'PENDING') return <AlertTriangle size={18} />;
-  return <Circle size={18} />;
+  if (status === 'DONE') return <CheckCircle2 size={18} aria-hidden="true" />;
+  if (status === 'PENDING') return <AlertTriangle size={18} aria-hidden="true" />;
+  return <Circle size={18} aria-hidden="true" />;
 }
 
-function StudentTodayStatusCard({ item }) {
+function StudentTodayStatusRow({ item }) {
   const status = item.status || 'PENDING';
-  return <article className={`student-status-card ${String(status).toLowerCase()}`}>
-    <div className="student-status-icon"><StudentStatusIcon status={status} /></div>
-    <div className="student-status-copy">
-      <div className="student-status-top"><h3>{item.label}</h3><span>{STUDENT_STATUS_LABELS[status] || status}</span></div>
-      <p>{item.description || 'Status belum tersedia.'}</p>
-      {item.time && <div className="student-status-time">Jam {item.time}</div>}
-    </div>
-  </article>;
+  const statusSlug = String(status).toLowerCase();
+  return (
+    <li className={`student-status-row ${statusSlug}`}>
+      <div className="student-status-icon"><StudentStatusIcon status={status} /></div>
+      <div className="student-status-copy">
+        <div className="student-status-top">
+          <h3>{item.label}</h3>
+          <span className="student-status-badge">{STUDENT_STATUS_LABELS[status] || status}</span>
+        </div>
+        <p>{item.description || 'Status belum tersedia.'}</p>
+        {item.time && <div className="student-status-time tabular">Jam {item.time}</div>}
+      </div>
+    </li>
+  );
 }
 
-function StudentTodayStatusPanel({ state }) {
+function computeNoAlpaStreak(rows) {
+  let streak = 0;
+  for (const row of rows) {
+    const s = String(row.status || row.attendanceStatus || row.presenceStatus || '').toUpperCase();
+    if (s === 'ALPA') break;
+    if (['HADIR', 'TELAT', 'IZIN', 'SAKIT'].includes(s)) streak += 1;
+  }
+  return streak;
+}
+
+function StudentSerinditCard({ summary, counts, rows, studentInfo }) {
+  const streakCount = computeNoAlpaStreak(rows);
+  const isComplete = summary.overallStatus === 'LENGKAP';
+  const streakText = streakCount > 0
+    ? `${streakCount} catatan tanpa Alpa`
+    : isComplete
+      ? 'Hari ini lengkap tanpa Alpa'
+      : 'Disiplin pagi tanpa Alpa';
+  const h = counts.HADIR || 0;
+  const t = counts.TELAT || 0;
+  const i = counts.IZIN || 0;
+  const s = counts.SAKIT || 0;
+  const a = counts.ALPA || 0;
+
+  return (
+    <aside className="card pad student-serindit-card" aria-label="Catatan semangat Serindit Riau">
+      <div className="student-serindit-main">
+        <img
+          className="student-serindit-img"
+          src="/assets/serindit-mascot.svg"
+          alt="Maskot Burung Serindit Melayu Riau"
+          width={80}
+          height={80}
+        />
+        <div className="student-serindit-copy">
+          <h2>{isComplete ? 'Kehadiran Hari Ini Terjaga' : 'Ritme Disiplin Pagi Madrasah'}</h2>
+          <p>
+            {studentInfo?.className ? `Kelas ${studentInfo.className} · ` : ''}
+            {isComplete
+              ? 'Scan gerbang, presensi kelas, dan ibadah hari ini sudah sinkron rapi.'
+              : 'Pastikan scan gerbang, presensi kelas, dan ibadah tercatat rapi setiap hari sekolah.'}
+          </p>
+          <div className="student-serindit-meta">
+            <span className="streak-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M12 2 15 9l7 .5-5.3 4.6 1.6 6.9L12 17.3 5.7 21l1.6-6.9L2 9.5 9 9l3-7Z" />
+              </svg>
+              <span className="tabular">{streakText}</span>
+            </span>
+            <span className="student-mini-codes tabular" aria-label="Ringkasan kode status kehadiran">
+              {h} H · {t} T · {i} I · {s} S · {a} A
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function StudentTodayStatusPanel({ state, counts, rows }) {
   const hasError = Boolean(state.error);
   const data = hasError ? safeStudentTodayStatus() : (state.data || safeStudentTodayStatus());
   const items = itemsOf(data);
@@ -150,16 +215,17 @@ function StudentTodayStatusPanel({ state }) {
   if (state.loading) return <LoadingState label="Memuat status kehadiran hari ini…" sub="Sistem sedang mengecek scan gerbang, presensi kelas, dan sholat." />;
 
   return <section className="student-today-panel" aria-label="Status kehadiran hari ini">
-    {hasError && <div className="inline-note warn"><AlertTriangle size={14} /> Status otomatis belum bisa dimuat. Checklist aman sementara ditampilkan; tekan Perbarui status untuk mencoba lagi.</div>}
+    {hasError && <div className="inline-note warn"><AlertTriangle size={14} aria-hidden="true" /> Status otomatis belum bisa dimuat. Checklist aman sementara ditampilkan; tekan Perbarui status untuk mencoba lagi.</div>}
+    <StudentSerinditCard summary={summary} counts={counts} rows={rows} studentInfo={data.student} />
     <div className="student-today-summary grid g-3">
-      <StatCardPremium icon={<CheckCircle2 size={18} />} label="Lengkap" value={summary.completedCount || 0} sub="Bagian sudah tercatat" tone="ok" />
-      <StatCardPremium icon={<AlertTriangle size={18} />} label="Perlu dilengkapi" value={summary.pendingCount || 0} sub="Bagian belum tercatat" tone={summary.pendingCount ? 'warn' : 'ok'} />
-      <StatCardPremium icon={<ShieldCheck size={18} />} label="Status hari ini" value={summary.overallStatus === 'LENGKAP' ? 'Lengkap' : 'Perlu dilengkapi'} sub={data.student?.className ? `Kelas ${data.student.className}` : 'Data pribadi siswa'} tone={summary.overallStatus === 'LENGKAP' ? 'ok' : 'warn'} />
+      <StatCardPremium icon={<CheckCircle2 size={18} aria-hidden="true" />} label="Lengkap" value={summary.completedCount || 0} sub="Bagian sudah tercatat" tone="ok" />
+      <StatCardPremium icon={<AlertTriangle size={18} aria-hidden="true" />} label="Perlu dilengkapi" value={summary.pendingCount || 0} sub="Bagian belum tercatat" tone={summary.pendingCount ? 'warn' : 'ok'} />
+      <StatCardPremium icon={<ShieldCheck size={18} aria-hidden="true" />} label="Status hari ini" value={summary.overallStatus === 'LENGKAP' ? 'Lengkap' : 'Perlu dilengkapi'} sub={data.student?.className ? `Kelas ${data.student.className}` : 'Data pribadi siswa'} tone={summary.overallStatus === 'LENGKAP' ? 'ok' : 'warn'} />
     </div>
     <Card title="Checklist hari ini" sub="Scan gerbang, presensi kelas, sholat, dan kepulangan.">
-      <div className="student-status-grid">{items.map((item) => <StudentTodayStatusCard key={item.key} item={item} />)}</div>
+      <ul className="student-status-list">{items.map((item) => <StudentTodayStatusRow key={item.key} item={item} />)}</ul>
     </Card>
-    <Card title="Yang perlu kamu lakukan" sub="Ikuti daftar ini agar status hari ini lengkap." actions={<div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Btn size="sm" onClick={state.refresh}><RefreshCw size={14} /> Perbarui status</Btn><Btn size="sm" onClick={() => document.getElementById('riwayat-kehadiran')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Lihat riwayat saya</Btn></div>}>
+    <Card title="Yang perlu kamu lakukan" sub="Ikuti daftar ini agar status hari ini lengkap." actions={<div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><Btn size="sm" onClick={state.refresh}><RefreshCw size={14} aria-hidden="true" /> Perbarui status</Btn><Btn size="sm" onClick={() => document.getElementById('riwayat-kehadiran')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Lihat riwayat saya</Btn></div>}>
       <ul className="student-next-actions">{nextActions.map((action, index) => <li key={`${action}-${index}`}>{action}</li>)}</ul>
     </Card>
   </section>;
@@ -223,7 +289,7 @@ export function MyAttendancePage({ title = 'Kehadiran Saya', student = false, em
 
       {exportError && <div className="inline-error" role="alert"><AlertTriangle size={14} /> {exportError}</div>}
 
-      {student && <StudentTodayStatusPanel state={todayStatus} />}
+      {student && <StudentTodayStatusPanel state={todayStatus} counts={counts} rows={rows} />}
       {student && <RoleTaskPanel title="Aksi cepat siswa" tasks={[{ title: 'Lihat data hari ini', desc: 'Cek apakah presensi sudah muncul.', onClick: () => go('/siswa/dashboard') }, { title: 'Baca notifikasi', desc: 'Lihat pesan atau tugas dari sekolah.', onClick: () => go('/siswa/notifikasi') }, { title: 'Minta bantuan', desc: 'Jika data salah, hubungi wali kelas atau guru piket.', onClick: () => go('/siswa/panduan'), tone: 'warn' }]} />}
       {student && <SimpleHelpBox title="Yang perlu dipahami" items={['Data bisa belum final sampai guru menyimpan dan menutup sesi.', 'Siswa hanya melihat data, tidak bisa mengubah presensi.', 'Jika ada kesalahan, hubungi wali kelas atau guru piket.']} />}
       <div className="grid g-3">
@@ -236,24 +302,24 @@ export function MyAttendancePage({ title = 'Kehadiran Saya', student = false, em
         </Card>
 
         <Card title="Hari ini" sub="Data bisa berubah sampai guru menutup sesi.">
-          <div className="grid g-2">
-            <div className="stat">
+          <div className="student-today-kv">
+            <div className="student-today-kv-item">
               <div className="stat-label">Catatan hari ini</div>
-              <div className="stat-num">{todayRows.length}</div>
+              <div className="stat-num tabular">{todayRows.length}</div>
               <div className="stat-delta">
                 {todayRows.length === 0 ? 'Belum ada sesi hari ini' : 'Data sudah tercatat'}
               </div>
             </div>
-            <div className="stat">
+            <div className="student-today-kv-item">
               <div className="stat-label">Catatan hadir</div>
-              <div className="stat-num">{counts.HADIR || 0}</div>
+              <div className="stat-num tabular">{counts.HADIR || 0}</div>
               <div className="stat-delta up">dari {rows.length} catatan pada rentang terpilih</div>
             </div>
           </div>
           {student && (
-            <div style={{ marginTop: 14, padding: 10, borderRadius: 'var(--radius)', background: 'var(--info-soft)', border: '1px solid var(--info)', color: 'var(--info)', fontSize: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-              Data di sini hanya untuk melihat. Jika ada kesalahan, hubungi wali kelas.
+            <div className="student-readonly-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+              <span>Data di sini hanya untuk melihat. Jika ada kesalahan, hubungi wali kelas.</span>
             </div>
           )}
         </Card>
@@ -264,10 +330,10 @@ export function MyAttendancePage({ title = 'Kehadiran Saya', student = false, em
           ) : (
             <div className="dashboard-mini-list">
               {[['HADIR', 'Hadir'], ['TELAT', 'Terlambat'], ['IZIN', 'Izin'], ['SAKIT', 'Sakit'], ['ALPA', 'Alpa']].map(([s, label]) => (
-                <div className="dashboard-mini-row" key={s} style={{ padding: '8px 12px' }}>
+                <div className="dashboard-mini-row" key={s}>
                   <div className="dashboard-mini-main">
                     <StatusPill status={s} />
-                    <div><b>{label}</b><span>{counts[s] || 0} catatan</span></div>
+                    <div><b>{label}</b><span className="tabular">{counts[s] || 0} catatan</span></div>
                   </div>
                 </div>
               ))}

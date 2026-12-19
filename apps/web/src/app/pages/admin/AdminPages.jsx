@@ -272,7 +272,7 @@ export function AdminDashboard() {
       </div>
       <div className="dashboard-hero-panel" data-tour="admin-summary">
         <ProgressRing value={coverage} label="Cakupan presensi" sub={`${coverage}% data sudah tercatat`} />
-        <div className="hero-kpi-grid"><span><b>{d.sessionsToday ?? 0}</b>Sesi hari ini</span><span><b>{gateScans}</b>Scan gerbang</span><span><b>{openFlags}</b>Masalah aktif</span></div>
+        <div className="hero-kpi-grid"><span><b className="tabular">{d.sessionsToday ?? 0}</b>Sesi hari ini</span><span><b className="tabular">{gateScans}</b>Scan gerbang</span><span><b className="tabular">{openFlags}</b>Masalah aktif</span></div>
       </div>
     </section>
 
@@ -318,7 +318,7 @@ export function PrincipalDashboard() {
       </div>
       <div className="dashboard-hero-panel" data-tour="principal-summary">
         <ProgressRing value={coverage} label="Cakupan presensi" sub={`${coverage}% data sudah tercatat`} />
-        <div className="hero-kpi-grid"><span><b>{d.sessionsToday ?? 0}</b>Sesi hari ini</span><span><b>{gateScans}</b>Scan gerbang</span><span><b>{openFlags}</b>Masalah aktif</span></div>
+        <div className="hero-kpi-grid"><span><b className="tabular">{d.sessionsToday ?? 0}</b>Sesi hari ini</span><span><b className="tabular">{gateScans}</b>Scan gerbang</span><span><b className="tabular">{openFlags}</b>Masalah aktif</span></div>
       </div>
     </section>
 
@@ -2473,7 +2473,7 @@ export function PicketBookPage({ notify }) {
             state={notes}
             empty={{ title: 'Belum ada catatan di tanggal ini', sub: 'Isi formulir di kiri untuk mencatat kejadian, atau ubah filter tanggal/kategori.' }}
             columns={[
-              { header: 'Waktu', render: (r) => formatDateTime(r.createdAt || r.updatedAt || r.date) },
+              { header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.createdAt || r.updatedAt || r.date)}</span> },
               { header: 'Siswa', render: (r) => r.student ? picketStudentLabel(r.student) : <span className="muted">—</span> },
               { header: 'Judul', key: 'title' },
               { header: 'Kategori', key: 'category' },
@@ -2495,8 +2495,19 @@ export function PicketBookPage({ notify }) {
   );
 }
 
+function resolveLiveMonitorStatus(row) {
+  const explicit = String(row?.status || row?.attendanceStatus || '').toUpperCase();
+  if (explicit === 'TELAT' || explicit === 'LATE') return 'TELAT';
+  if (explicit === 'HADIR') return 'HADIR';
+  const type = String(row?.type || '').toUpperCase();
+  const detailText = `${row?.title || ''} ${row?.context || ''}`;
+  if (type === 'ANOMALY' || /\b(telat|terlambat)\b/i.test(detailText)) return 'TELAT';
+  return 'HADIR';
+}
+
 export function LiveMonitorPage() {
   const [auto, setAuto] = useState(true);
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const state = useRemote(() => apiFetch('/reports/live-monitor?page=1&limit=40'), [auto]);
   useEffect(() => {
     if (!auto) return;
@@ -2505,7 +2516,87 @@ export function LiveMonitorPage() {
     }, 12000);
     return () => clearInterval(timer);
   }, [auto]);
-  return <div className="content"><PageHead eyebrow="AKTIVITAS SEKARANG" title="Aktivitas Sekarang" sub="Aktivitas scan, sesi kelas, dan perubahan terbaru. Halaman ini otomatis memuat ulang." actions={<Btn onClick={() => setAuto((x) => !x)}><Zap size={14} /> {auto ? 'Jeda' : 'Lanjutkan'}</Btn>} /><Card title="Daftar aktivitas"><AsyncTable state={state} columns={[{ header: 'Waktu', render: (r) => formatDateTime(r.timestamp) }, { header: 'Tipe', render: (r) => <StatusPill status={r.type} /> }, { header: 'Subjek', render: (r) => r.title || r.actorName || '—' }, { header: 'Lokasi/Konteks', render: (r) => [r.location, r.context].filter(Boolean).join(' · ') || '—' }]} /></Card></div>;
+
+  const sortedRows = [...itemsOf(state.data)].sort((a, b) => {
+    const tb = Date.parse(b?.timestamp || '') || 0;
+    const ta = Date.parse(a?.timestamp || '') || 0;
+    return tb - ta;
+  });
+  const hadirCount = sortedRows.filter((row) => resolveLiveMonitorStatus(row) === 'HADIR').length;
+  const telatCount = sortedRows.filter((row) => resolveLiveMonitorStatus(row) === 'TELAT').length;
+  const activeLocations = new Set(sortedRows.map((row) => row?.location).filter(Boolean)).size;
+  const filteredRows = sortedRows.filter((row) => statusFilter === 'ALL' || resolveLiveMonitorStatus(row) === statusFilter);
+  const filteredState = { ...state, data: { items: filteredRows } };
+
+  return (
+    <div className="content live-monitor-page">
+      <PageHead
+        eyebrow="AKTIVITAS SEKARANG"
+        title="Aktivitas Sekarang"
+        sub="Aktivitas scan, sesi kelas, dan perubahan terbaru. Halaman ini otomatis memuat ulang."
+        actions={(
+          <div className="monitor-head-actions">
+            <span className={`net-pill ${auto ? '' : 'is-paused'}`} role="status">
+              <span className={`op-status-dot ${auto ? '' : 'is-paused'}`} aria-hidden="true" />
+              <span>{auto ? 'Daring' : 'Dijeda'}</span>
+            </span>
+            <Btn type="button" aria-pressed={!auto} onClick={() => setAuto((x) => !x)}>
+              <Zap size={14} aria-hidden="true" /> {auto ? 'Jeda' : 'Lanjutkan'}
+            </Btn>
+          </div>
+        )}
+      />
+
+      <div className="monitor-kpi-strip" aria-label="Ringkasan aktivitas terkini">
+        <div className="monitor-kpi-cell">
+          <span className="monitor-kpi-lbl">Total Aktivitas</span>
+          <span className="monitor-kpi-val tabular">{sortedRows.length}</span>
+        </div>
+        <div className="monitor-kpi-cell">
+          <span className="monitor-kpi-lbl">Hadir (H)</span>
+          <span className="monitor-kpi-val tabular">{hadirCount}</span>
+        </div>
+        <div className="monitor-kpi-cell">
+          <span className="monitor-kpi-lbl">Telat (T)</span>
+          <span className="monitor-kpi-val tabular">{telatCount}</span>
+        </div>
+        <div className="monitor-kpi-cell">
+          <span className="monitor-kpi-lbl">Lokasi Aktif</span>
+          <span className="monitor-kpi-val tabular">{activeLocations}</span>
+        </div>
+      </div>
+
+      <Card
+        title="Daftar aktivitas"
+        sub={`Menampilkan ${filteredRows.length} dari ${sortedRows.length} aktivitas terbaru (urut terbaru di atas).`}
+        actions={(
+          <div className="monitor-filter-group" role="group" aria-label="Filter status aktivitas">
+            <button type="button" className="monitor-filter-btn" aria-pressed={statusFilter === 'ALL'} onClick={() => setStatusFilter('ALL')}>Semua</button>
+            <button type="button" className="monitor-filter-btn" aria-pressed={statusFilter === 'HADIR'} onClick={() => setStatusFilter('HADIR')}>H · Hadir</button>
+            <button type="button" className="monitor-filter-btn" aria-pressed={statusFilter === 'TELAT'} onClick={() => setStatusFilter('TELAT')}>T · Telat</button>
+          </div>
+        )}
+      >
+        <AsyncTable
+          state={filteredState}
+          empty={{ title: 'Belum ada aktivitas', sub: 'Aktivitas gerbang dan kelas terbaru akan tampil di sini.' }}
+          columns={[
+            { header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.timestamp)}</span> },
+            { header: 'Tipe', render: (r) => <StatusPill status={r.type} /> },
+            { header: 'Subjek', render: (r) => r.title || r.actorName || '—' },
+            { header: 'Lokasi/Konteks', render: (r) => [r.location, r.context].filter(Boolean).join(' · ') || '—' },
+            {
+              header: 'Status',
+              render: (r) => {
+                const st = resolveLiveMonitorStatus(r);
+                return <span className={`monitor-status-badge ${st === 'TELAT' ? 'is-telat' : 'is-hadir'}`}>{st === 'TELAT' ? 'T · TELAT' : 'H · HADIR'}</span>;
+              }
+            }
+          ]}
+        />
+      </Card>
+    </div>
+  );
 }
 
 export function PicketDashboardPage() {
@@ -2519,7 +2610,7 @@ export function PicketDashboardPage() {
   const teaching = rows.filter((s) => s.status === 'OPEN' && presenceOf(s)?.checkInAt && !presenceOf(s)?.checkOutAt).length;
   const notCheckedOut = rows.filter((s) => s.status === 'OPEN' && presenceOf(s)?.checkInAt && !presenceOf(s)?.checkOutAt && new Date(s.endsAt).getTime() <= Date.now()).length;
   const missed = rows.filter((s) => s.status === 'MISSED').length;
-  return <div className="content"><PageHead eyebrow="GURU PIKET" title="Tugas Piket Hari Ini" sub="Cek guru/siswa yang perlu dibantu, catat kejadian, dan tindak masalah." actions={<><Btn onClick={() => go('/admin/picket')}><ListChecks size={14} /> Catatan Piket</Btn><Btn variant="primary" onClick={() => go('/admin/anomaly')}><Flag size={14} /> Cek Masalah</Btn></>} /><RoleTaskPanel tasks={[{ title: 'Catat kejadian', desc: 'Tulis kejadian penting di buku piket.', icon: <ListChecks size={18} />, onClick: () => go('/admin/picket') }, { title: 'Cek masalah', desc: 'Lihat masalah yang perlu dibantu.', icon: <Flag size={18} />, tone: 'warn', onClick: () => go('/admin/anomaly') }, { title: 'Cek sesi kelas', desc: 'Pantau kelas yang sedang berjalan.', icon: <Radar size={18} />, onClick: () => go('/admin/sessions') }]} /><div className="grid g-4"><StatCardPremium icon={<Clock size={18} />} label="Belum Absen Masuk" value={notCheckedIn} sub="Sesi belum dimulai" tone="warn" /><StatCardPremium icon={<Activity size={18} />} label="Sedang Mengajar" value={teaching} sub="Guru sudah absen masuk" tone="ok" /><StatCardPremium icon={<DoorOpen size={18} />} label="Belum Absen Keluar" value={notCheckedOut} sub="Jam selesai sudah lewat" tone="bad" /><StatCardPremium icon={<AlertOctagon size={18} />} label="Masalah Aktif" value={dashboard.data?.openFlags ?? itemsOf(flags.data).length} sub="Perlu verifikasi" tone="bad" /></div><div className="grid g-3" style={{ marginTop: 18 }}><Card title="Sesi butuh perhatian"><DataTable rows={rows.filter((s) => ['SCHEDULED', 'OPEN', 'MISSED'].includes(s.status)).slice(0, 12)} columns={[{ header: 'Waktu', render: (r) => formatDateTime(r.startsAt) }, { header: 'Kelas', render: (r) => r.schoolClass?.code }, { header: 'Guru', render: (r) => r.teacher?.fullName }, { header: 'Masuk', render: (r) => presenceOf(r)?.checkInAt ? formatDateTime(presenceOf(r).checkInAt) : 'Belum' }, { header: 'Keluar', render: (r) => presenceOf(r)?.checkOutAt ? formatDateTime(presenceOf(r).checkOutAt) : 'Belum' }, { header: 'Status', render: (r) => <StatusPill status={r.status} /> }]} /></Card><Card title="Masalah terbuka"><AsyncTable state={flags} columns={[{ header: 'Jenis', render: (r) => <StatusPill status={r.type} /> }, { header: 'Nama', render: (r) => r.user?.fullName || '—' }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }]} /></Card><Card title="Catatan piket hari ini"><AsyncTable state={notes} columns={[{ header: 'Judul', key: 'title' }, { header: 'Tingkat', render: (r) => <StatusPill status={r.severity} /> }, { header: 'Petugas', render: (r) => r.createdBy?.fullName || '—' }]} /></Card></div></div>;
+  return <div className="content"><PageHead eyebrow="GURU PIKET" title="Tugas Piket Hari Ini" sub="Cek guru/siswa yang perlu dibantu, catat kejadian, dan tindak masalah." actions={<><Btn onClick={() => go('/admin/picket')}><ListChecks size={14} /> Catatan Piket</Btn><Btn variant="primary" onClick={() => go('/admin/anomaly')}><Flag size={14} /> Cek Masalah</Btn></>} /><RoleTaskPanel tasks={[{ title: 'Catat kejadian', desc: 'Tulis kejadian penting di buku piket.', icon: <ListChecks size={18} />, onClick: () => go('/admin/picket') }, { title: 'Cek masalah', desc: 'Lihat masalah yang perlu dibantu.', icon: <Flag size={18} />, tone: 'warn', onClick: () => go('/admin/anomaly') }, { title: 'Cek sesi kelas', desc: 'Pantau kelas yang sedang berjalan.', icon: <Radar size={18} />, onClick: () => go('/admin/sessions') }]} /><div className="grid g-4"><StatCardPremium icon={<Clock size={18} />} label="Belum Absen Masuk" value={notCheckedIn} sub="Sesi belum dimulai" tone="warn" /><StatCardPremium icon={<Activity size={18} />} label="Sedang Mengajar" value={teaching} sub="Guru sudah absen masuk" tone="ok" /><StatCardPremium icon={<DoorOpen size={18} />} label="Belum Absen Keluar" value={notCheckedOut} sub="Jam selesai sudah lewat" tone="bad" /><StatCardPremium icon={<AlertOctagon size={18} />} label="Masalah Aktif" value={dashboard.data?.openFlags ?? itemsOf(flags.data).length} sub="Perlu verifikasi" tone="bad" /></div><div className="grid g-3" style={{ marginTop: 18 }}><Card title="Sesi butuh perhatian"><DataTable rows={rows.filter((s) => ['SCHEDULED', 'OPEN', 'MISSED'].includes(s.status)).slice(0, 12)} columns={[{ header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.startsAt)}</span> }, { header: 'Kelas', render: (r) => r.schoolClass?.code }, { header: 'Guru', render: (r) => r.teacher?.fullName }, { header: 'Masuk', render: (r) => <span className="tabular">{presenceOf(r)?.checkInAt ? formatDateTime(presenceOf(r).checkInAt) : 'Belum'}</span> }, { header: 'Keluar', render: (r) => <span className="tabular">{presenceOf(r)?.checkOutAt ? formatDateTime(presenceOf(r).checkOutAt) : 'Belum'}</span> }, { header: 'Status', render: (r) => <StatusPill status={r.status} /> }]} /></Card><Card title="Masalah terbuka"><AsyncTable state={flags} columns={[{ header: 'Jenis', render: (r) => <StatusPill status={r.type} /> }, { header: 'Nama', render: (r) => r.user?.fullName || '—' }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }]} /></Card><Card title="Catatan piket hari ini"><AsyncTable state={notes} columns={[{ header: 'Judul', key: 'title' }, { header: 'Tingkat', render: (r) => <StatusPill status={r.severity} /> }, { header: 'Petugas', render: (r) => r.createdBy?.fullName || '—' }]} /></Card></div></div>;
 }
 
 

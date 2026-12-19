@@ -85,8 +85,7 @@ body {
 .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; min-height: 44px; border-radius: var(--radius); color: var(--fg-muted); font-size: var(--text-sm); text-decoration: none; transition: all 0.22s var(--ease-out); cursor: pointer; margin-bottom: 2px; border: none; background: transparent; text-align: left; font-family: inherit; position: relative; will-change: background, color; }
 .nav-item:hover { background: var(--primary-dim); color: var(--primary); transform: translateX(2px); }
 .nav-item:focus-visible { outline: none;  background: var(--primary-soft); }
-.nav-item.active { background: var(--primary-dim); color: var(--primary); font-weight: var(--font-semibold); }
-.nav-item.active::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--primary); border-radius: 0 3px 3px 0;  }
+.nav-item.active { background: var(--bg-accent-tint); color: var(--action-primary); font-weight: var(--font-semibold); border: 1px solid var(--action-primary); }
 
 .side-foot { padding: 14px 16px; border-top: 1px solid var(--border); position: relative; z-index: 1; }
 .side-user { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--border); transition: all .2s var(--ease-out); background: rgba(255,255,255,0.02); }
@@ -1505,7 +1504,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-login-hero h1 span {
   display: block;
   color: var(--siab2-login-text);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: clamp(88px, 8.2vw, 122px);
   font-style: italic;
   font-weight: 700;
@@ -1537,7 +1536,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-login-role-line strong {
   color: var(--siab2-login-text);
   border-bottom: 1px solid var(--siab2-login-accent-2);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: 18px;
   font-style: italic;
   font-weight: 700;
@@ -1920,7 +1919,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2-login-card-header h2 {
   margin: 9px 0 0;
   color: var(--siab2-login-text);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: clamp(32px, 2.8vw, 42px);
   font-style: italic;
   font-weight: 700;
@@ -2178,7 +2177,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 .siab2-login-password-copy h1 span {
   color: var(--siab2-login-text);
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-sans);
   font-size: clamp(76px, 8vw, 108px);
   font-style: italic;
   font-weight: 700;
@@ -3417,35 +3416,12 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2p-video-bg {
   z-index: 0;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 3%, var(--border-subtle), transparent 20%),
-    radial-gradient(circle at 83% 35%, rgba(137,85,47,0.12), transparent 16%),
-    radial-gradient(circle at 13% 39%, var(--bg-accent-tint), transparent 20%),
-    #050505;
+  background: var(--bg-ground);
 }
 
-.siab2p-video-bg::before {
-  content: '';
-  opacity: 0.58;
-  background:
-    repeating-conic-gradient(from 214deg at 49% 0%, var(--bg-accent-tint) 0deg 7deg, transparent 8deg 18deg),
-    radial-gradient(ellipse at 52% -2%, transparent 0 16%, rgba(255,255,255,0.045) 19%, transparent 35%),
-    radial-gradient(ellipse at 58% 17%, var(--bg-accent-tint), transparent 42%);
-  
-  transform: scale(1.20);
-}
-
+.siab2p-video-bg::before,
 .siab2p-video-bg::after {
-  content: '';
-  opacity: 0.42;
-  background-image:
-    radial-gradient(circle at 5% 39%, rgba(255,255,255,0.42) 0 1px, transparent 3px),
-    radial-gradient(circle at 18% 31%, rgba(226,167,104,0.25) 0 1px, transparent 4px),
-    radial-gradient(circle at 32% 66%, rgba(255,255,255,0.18) 0 1px, transparent 3px),
-    radial-gradient(circle at 84% 29%, rgba(255,255,255,0.18) 0 1px, transparent 3px),
-    radial-gradient(circle at 92% 44%, var(--bg-accent-tint) 0 1px, transparent 4px),
-    linear-gradient(115deg, transparent 0 49%, rgba(255,255,255,0.018) 50%, transparent 51%);
-  background-size: auto, auto, auto, auto, auto, 9px 9px;
+  display: none;
 }
 
 .siab2p-video {
@@ -3662,26 +3638,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2p-photo-panel::after {
-  inset: 14px -12px -14px 42px;
-  z-index: -1;
-  border: 1px solid var(--bg-accent-tint);
-  border-radius: 28px;
-  background-image:
-    linear-gradient(var(--bg-accent-tint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-accent-tint) 1px, transparent 1px);
-  background-size: 26px 26px;
-  opacity: 0.58;
+  display: none;
 }
 
 .siab2p-photo-panel-glow {
-  top: 28px;
-  right: 18px;
-  z-index: 0;
-  width: 118px;
-  height: 118px;
-  border-radius: 999px;
-  background: var(--border-subtle);
-  
+  display: none;
 }
 
 .siab2p-photo-frame {
@@ -4339,13 +4300,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2p-row-number { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--bg-raised); color: var(--text-primary); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; }
 .siab2p-row-time { color: var(--text-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-style: normal; white-space: nowrap; }
 .siab2p-status-badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; padding: 5px 9px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
-.siab2p-status-badge-emerald { border: 1px solid rgba(16,185,129,0.32); background: var(--status-hadir-bg); color: var(--action-primary); }
-.siab2p-status-badge-sky { border: 1px solid rgba(56,189,248,0.32); background: rgba(56,189,248,0.16); color: #38bdf8; }
-.siab2p-status-badge-amber { border: 1px solid rgba(245,158,11,0.32); background: rgba(245,158,11,0.16); color: #f59e0b; }
-.siab2p-status-badge-rose { border: 1px solid rgba(244,63,94,0.32); background: rgba(244,63,94,0.16); color: #f43f5e; }
-.siab2p-status-badge-orange { border: 1px solid rgba(249,115,22,0.38); background: rgba(249,115,22,0.17); color: #fb923c; }
-.siab2p-status-badge-slate { border: 1px solid rgba(100,116,139,0.32); background: rgba(100,116,139,0.16); color: #94a3b8; }
-.siab2p-status-badge-neutral { border: 1px solid rgba(115,115,115,0.28); background: rgba(38,38,38,0.9); color: #737373; }
+.siab2p-status-badge-emerald { border: 1px solid var(--action-primary); background: var(--status-hadir-bg); color: var(--status-hadir-ink); }
+.siab2p-status-badge-sky { border: 1px solid var(--border-control); background: var(--status-izin-bg); color: var(--status-izin-ink); }
+.siab2p-status-badge-amber { border: 1px solid var(--status-telat-border); background: var(--status-telat-bg); color: var(--status-telat-ink); }
+.siab2p-status-badge-rose { border: 1px solid var(--status-alpa-bg); background: var(--status-alpa-bg); color: var(--status-alpa-ink); }
+.siab2p-status-badge-orange { border: 1px solid var(--status-telat-border); background: var(--status-telat-bg); color: var(--status-telat-ink); }
+.siab2p-status-badge-slate { border: 1px solid var(--border-control); background: var(--bg-raised); color: var(--text-primary); }
+.siab2p-status-badge-neutral { border: 1px solid var(--border-subtle); background: var(--bg-raised); color: var(--text-muted); }
 .siab2p-dashboard-schedule-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
 .siab2p-schedule-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .siab2p-schedule-head em { color: var(--siab2p-accent-1); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-style: normal; font-weight: 700; }
@@ -4355,10 +4316,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 .siab2p-attendance-card { border: 1px solid; border-radius: 12px; padding: 14px; text-align: center; }
 .siab2p-attendance-card span { display: block; margin-bottom: 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
 .siab2p-attendance-card strong { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 18px; }
-.siab2p-attendance-hadir { border-color: rgba(16,185,129,0.28); background: var(--status-hadir-bg); color: var(--action-primary); }
-.siab2p-attendance-izin { border-color: rgba(56,189,248,0.28); background: rgba(56,189,248,0.16); color: #38bdf8; }
-.siab2p-attendance-sakit { border-color: rgba(245,158,11,0.28); background: rgba(245,158,11,0.16); color: #f59e0b; }
-.siab2p-attendance-terlambat { border-color: rgba(249,115,22,0.28); background: rgba(249,115,22,0.16); color: #fb923c; }
+.siab2p-attendance-hadir { border-color: var(--action-primary); background: var(--status-hadir-bg); color: var(--status-hadir-ink); }
+.siab2p-attendance-izin { border-color: var(--border-control); background: var(--status-izin-bg); color: var(--status-izin-ink); }
+.siab2p-attendance-sakit { border-color: var(--border-control); background: var(--status-sakit-bg); color: var(--status-sakit-ink); }
+.siab2p-attendance-terlambat { border-color: var(--status-telat-border); background: var(--status-telat-bg); color: var(--status-telat-ink); }
 .siab2p-metric-progress { margin-top: 14px; }
 .siab2p-metric-progress b { background: var(--bg-surface); }
 .siab2p-small-action { border-radius: 7px; background: var(--siab2p-text); color: var(--siab2p-bg); padding: 7px 10px; font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -4656,11 +4617,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 }
 
 .siab2-shell::before {
-  background-image:
-    linear-gradient(var(--bg-accent-tint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bg-accent-tint) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: linear-gradient(180deg, rgba(0,0,0,.72), transparent 72%);
+  display: none;
 }
 
 .siab2-shell::after {
@@ -6854,10 +6811,6 @@ body,
   font-weight: 700;
 }
 
-.nav-item.active::before {
-  display: none;
-}
-
 .siab2-sidebar-nav-item.active .siab2-sidebar-nav-icon,
 .siab2-sidebar-nav-item-active .siab2-sidebar-nav-icon {
   background: var(--action-primary);
@@ -7728,8 +7681,10 @@ select optgroup,
 .siab2-preview .siab2p-nav-cta {
   background: var(--action-primary);
   color: var(--on-action-primary);
-  border: 1px solid var(--action-primary);
-  border-bottom: 3px solid var(--tactile-edge-primary);
+  border-width: 1px 1px 3px 1px;
+  border-style: solid;
+  border-color: var(--action-primary);
+  border-bottom-color: var(--tactile-edge-primary);
   border-radius: var(--radius-md);
 }
 
@@ -7757,4 +7712,610 @@ select optgroup,
 .siab2-preview ::selection {
   background: var(--status-hadir-bg);
   color: var(--status-hadir-ink);
+}
+
+/* ── Phase 3: Deep Polish High-Traffic Pages (Flat Hairlines, >= 44px, AAA) ── */
+
+/* Flat Dashboard Hero & Mini Lists (Admin / Principal / Student) */
+.dashboard-hero,
+.admin-hero,
+.teacher-hero,
+.student-hero {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.dashboard-hero-panel {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+}
+
+.hero-kpi-grid span {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.hero-kpi-grid span:hover {
+  background: var(--bg-surface);
+  border-color: var(--border-control);
+  transform: none;
+}
+
+.hero-kpi-grid b {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.dashboard-mini-row {
+  padding: 12px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.dashboard-mini-row:last-child {
+  border-bottom: 0;
+}
+
+.dashboard-mini-row:hover {
+  background: var(--bg-raised);
+  border-color: var(--border-subtle);
+}
+
+.simple-help,
+.step-guide,
+.master-data-help {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.step-guide-item {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.step-guide-item b {
+  background: var(--action-primary);
+  color: var(--on-action-primary);
+}
+
+/* Student Dashboard: Serindit Companion, Streak Pill (< 5%), Hairline Checklist (0 Nested Cards) */
+.student-serindit-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.student-serindit-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.student-serindit-img {
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.student-serindit-copy {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.student-serindit-copy h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.student-serindit-copy p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.student-serindit-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--streak-bg);
+  color: var(--streak-ink);
+  border: 1px solid var(--streak-border);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.student-mini-codes {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.student-status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.student-status-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  transition: background-color var(--dur-press) var(--ease-press);
+}
+
+.student-status-row:last-child {
+  border-bottom: 0;
+}
+
+.student-status-row:hover {
+  background: var(--bg-raised);
+}
+
+.student-status-row.done .student-status-icon {
+  color: var(--status-hadir-ink);
+  background: var(--status-hadir-bg);
+  border-color: var(--action-primary);
+}
+
+.student-status-row.pending .student-status-icon {
+  color: var(--status-telat-ink);
+  background: var(--status-telat-bg);
+  border-color: var(--status-telat-border);
+}
+
+.student-status-row.not_required .student-status-icon,
+.student-status-row.outside_window .student-status-icon {
+  color: var(--text-muted);
+  background: var(--bg-raised);
+  border-color: var(--border-subtle);
+}
+
+.student-status-row .student-status-badge {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.student-status-row.done .student-status-badge {
+  background: var(--status-hadir-bg);
+  color: var(--status-hadir-ink);
+  border-color: var(--action-primary);
+}
+
+.student-status-row.pending .student-status-badge {
+  background: var(--status-telat-bg);
+  color: var(--status-telat-ink);
+  border-color: var(--status-telat-border);
+}
+
+.student-today-kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.student-today-kv-item {
+  padding: 12px 10px;
+}
+
+.student-today-kv-item + .student-today-kv-item {
+  border-left: 1px solid var(--border-subtle);
+}
+
+.student-readonly-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-izin-tint);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Teacher Pages: Flat Hairline Sessions, Roster, >= 44px Status Pickers, AAA Contrast */
+.teacher-session-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.teacher-session-card {
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+  transition: background-color var(--dur-press) var(--ease-press);
+}
+
+.teacher-session-card:last-child {
+  border-bottom: 0;
+}
+
+.teacher-session-card:hover {
+  background: var(--bg-raised);
+  border-color: var(--border-subtle);
+  transform: none;
+}
+
+.teacher-session-meta span {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.teacher-session-warnings span {
+  background: var(--status-telat-bg);
+  color: var(--status-telat-ink);
+  border: 1px solid var(--status-telat-border);
+}
+
+.teacher-session-actions .btn {
+  min-height: 44px;
+}
+
+.attendance-checkpoint {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.teacher-completeness-bar {
+  margin-bottom: 16px;
+}
+
+.teacher-completeness-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.teacher-completeness-count {
+  font-size: 13px;
+  color: var(--action-primary);
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.roster-row {
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: transparent;
+}
+
+.roster-row:last-child {
+  border-bottom: 0;
+}
+
+.roster-row:hover {
+  background: var(--bg-raised);
+  border-color: var(--border-subtle);
+}
+
+.statuspick button {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.statuspick button:hover:not(:disabled) {
+  background: var(--bg-raised);
+  border-color: var(--action-primary);
+  color: var(--text-primary);
+  transform: none;
+}
+
+.statuspick button:focus-visible {
+  outline: 3px solid var(--action-primary);
+  outline-offset: 2px;
+}
+
+.statuspick button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.statuspick button.on {
+  background: var(--action-primary);
+  color: var(--on-action-primary);
+  border-color: var(--action-primary);
+}
+
+.statuspick button.on.hadir {
+  background: var(--status-hadir-bg);
+  color: var(--status-hadir-ink);
+  border-color: var(--action-primary);
+}
+
+.statuspick button.on.telat {
+  background: var(--status-telat-bg);
+  color: var(--status-telat-ink);
+  border-color: var(--status-telat-border);
+}
+
+.statuspick button.on.izin {
+  background: var(--status-izin-bg);
+  color: var(--status-izin-ink);
+  border-color: var(--border-control);
+}
+
+.statuspick button.on.sakit {
+  background: var(--status-sakit-bg);
+  color: var(--status-sakit-ink);
+  border-color: var(--border-control);
+}
+
+.statuspick button.on.alpa {
+  background: var(--status-alpa-bg);
+  color: var(--status-alpa-ink);
+  border-color: var(--status-alpa-bg);
+}
+
+.dock-stats .s {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+}
+
+.file-input-control {
+  min-height: 44px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+}
+
+/* Admin Live Monitor: Flat Daring Pill, Compact Non-Slop KPI Strip, Filter Bar, H/T Badges */
+.monitor-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-accent-tint);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.net-pill.is-paused {
+  background-color: var(--bg-telat-tint);
+  border-color: var(--status-telat-border);
+  color: var(--status-telat-ink);
+}
+
+.op-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--action-primary);
+  flex-shrink: 0;
+}
+
+.op-status-dot.is-paused {
+  background-color: var(--status-telat-border);
+}
+
+.monitor-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+.monitor-kpi-cell {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.monitor-kpi-cell:last-child {
+  border-right: 0;
+}
+
+.monitor-kpi-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.monitor-kpi-val {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.monitor-filter-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.monitor-filter-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-control);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-press) var(--ease-press),
+              color var(--dur-press) var(--ease-press),
+              border-color var(--dur-press) var(--ease-press);
+}
+
+.monitor-filter-btn:hover {
+  background-color: var(--bg-raised);
+}
+
+.monitor-filter-btn[aria-pressed="true"] {
+  background-color: var(--action-primary);
+  color: var(--on-action-primary);
+  border-color: var(--action-primary);
+}
+
+.monitor-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.monitor-status-badge.is-hadir {
+  background-color: var(--status-hadir-bg);
+  color: var(--status-hadir-ink);
+  border: 1px solid var(--action-primary);
+}
+
+.monitor-status-badge.is-telat {
+  background-color: var(--status-telat-bg);
+  color: var(--status-telat-ink);
+  border: 1px solid var(--status-telat-border);
+}
+
+/* Master Data Tabs & Picket Search AAA Polish */
+.master-data-tabs .btn {
+  min-height: 44px;
+}
+
+.picket-student-search-results {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-control);
+  color: var(--text-primary);
+}
+
+.picket-student-search-results button {
+  min-height: 44px;
+  color: var(--text-primary);
+}
+
+.picket-student-search-results button:hover {
+  background: var(--bg-raised);
+}
+
+@media (max-width: 767px) {
+  .monitor-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .monitor-kpi-cell:nth-child(2) {
+    border-right: 0;
+  }
+
+  .monitor-kpi-cell:nth-child(1),
+  .monitor-kpi-cell:nth-child(2) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .student-serindit-img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .student-today-kv {
+    grid-template-columns: 1fr;
+  }
+
+  .student-today-kv-item + .student-today-kv-item {
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .statuspick button {
+    min-height: 44px;
+  }
 }
