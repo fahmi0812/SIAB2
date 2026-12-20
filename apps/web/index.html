@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="id" data-theme="dark">
+<html lang="id" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#16181c" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#16181c" />
+    <meta name="theme-color" content="#F7F7F7" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage ? window.localStorage.getItem('siab2_theme') : null;
+          var prefersDark = !saved && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || prefersDark) {
+            document.documentElement.dataset.theme = 'dark';
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#0F1F10');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/app-icon.svg" />
     <link rel="manifest" href="/site.webmanifest" />

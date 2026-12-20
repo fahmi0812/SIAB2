@@ -286,6 +286,9 @@ model User {
   createdPicketNotes                    PicketNote[]                   @relation("PicketNoteCreatedBy")
   updatedPicketNotes                    PicketNote[]                   @relation("PicketNoteUpdatedBy")
   picketNotesAsStudent                  PicketNote[]                   @relation("PicketNoteStudent")
+  createdDumasComplaints                DumasComplaint[]               @relation("DumasComplaintCreatedBy")
+  updatedDumasComplaints                DumasComplaint[]               @relation("DumasComplaintUpdatedBy")
+  dumasComplaintsAsStudent              DumasComplaint[]               @relation("DumasComplaintStudent")
   audits                                AuditEntry[]                   @relation("AuditActor")
   smartCard                             SmartCard?
   nkdRegistry                           StudentNkdRegistry?
@@ -1318,6 +1321,38 @@ model PicketNote {
   @@index([date])
   @@index([category])
   @@index([severity])
+  @@index([active])
+  @@index([createdById, createdAt])
+  @@index([studentId, date])
+}
+
+model DumasComplaint {
+  id              String   @id @default(cuid())
+  date            DateTime
+  title           String
+  body            String
+  category        String   @default("LAINNYA")
+  status          String   @default("BARU")
+  reporterName    String
+  reporterPhone   String?
+  followUpNote    String?
+  studentId       String?
+  pdfStorageKey   String?
+  pdfOriginalName String?
+  pdfSize         Int?
+  active          Boolean  @default(true)
+  createdById     String
+  updatedById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  student   User? @relation("DumasComplaintStudent", fields: [studentId], references: [id], onDelete: SetNull)
+  createdBy User  @relation("DumasComplaintCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy User? @relation("DumasComplaintUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([date])
+  @@index([category])
+  @@index([status])
   @@index([active])
   @@index([createdById, createdAt])
   @@index([studentId, date])

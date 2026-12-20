@@ -1,9 +1,10 @@
 import { Role } from '@prisma/client';
 import { ensureProductionAdmin, validateAdminUsername, validateInitialPassword } from './ensure-admin';
 
-jest.mock('bcryptjs', () => ({
-  __esModule: true,
-  default: { hash: jest.fn(async (password: string) => `hash:${password}`) }
+jest.mock('../common/password-hash', () => ({
+  hashPassword: jest.fn(async (password: string) => `hash:${password}`),
+  comparePassword: jest.fn(async () => true),
+  getActivePasswordHashEngine: jest.fn(() => 'native-bcrypt')
 }));
 
 type UserRecord = {

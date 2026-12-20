@@ -3,7 +3,7 @@ import { CardStatus, Prisma, QrCredentialStatus, Role } from '@prisma/client';
 import { buildPaginationMeta, type PaginationQuery } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ConfigureAccountDeletePinDto, CreateUserDto, DeleteAccountsDto, GenerateAccountSlipsDto, ImportUserRowDto, PermanentDeleteUserDto, PreviewAccountDeleteDto, SchoolImportFileCommitDto, SchoolImportRowsDto, UpdateMeDto, UpdateUserDto } from './identity.dto';
-import bcrypt from 'bcryptjs';
+import { comparePassword, hashPassword } from '../../common/password-hash';
 import { writeAudit } from '../../common/audit-log';
 import type { RequestMeta } from '../../common/request-meta';
 import { generateAccountSlipPassword } from './account-slip-password.util';
@@ -179,7 +179,7 @@ export class IdentityService {
 
     const currentUser = await this.prisma.user.findUnique({ where: { id: actor.sub }, select: { id: true, username: true, role: true, active: true, passwordHash: true } });
     if (!currentUser || !currentUser.active) throw new UnauthorizedException('Sesi tidak aktif. Silakan masuk ulang.');
-    const passwordOk = await bcrypt.compare(payload.currentPassword, currentUser.passwordHash);
+    const passwordOk = await comparePassword(payload.currentPassword, currentUser.passwordHash);
     if (!passwordOk) {
       await this.prisma.$transaction(async (tx) => {
         await writeAudit(tx, {
@@ -198,7 +198,7 @@ export class IdentityService {
       throw new ForbiddenException('Password admin tidak valid.');
     }
 
-    const deletePinHash = await bcrypt.hash(payload.pin, 10);
+    const deletePinHash = await hashPassword(payload.pin, 10);
     const updated = await this.prisma.$transaction(async (tx) => {
       const setting = await tx.accountDeleteSecuritySetting.upsert({
         where: { id: ACCOUNT_DELETE_PIN_SETTING_ID },
@@ -230,7 +230,7 @@ export class IdentityService {
       select: { deletePinHash: true }
     });
     if (!setting) throw new BadRequestException('PIN hapus akun belum diatur. Atur PIN terlebih dahulu.');
-    const ok = await bcrypt.compare(pin, setting.deletePinHash);
+    const ok = await comparePassword(pin, setting.deletePinHash);
     if (!ok) {
       await this.prisma.$transaction(async (tx) => {
         await writeAudit(tx, {
@@ -282,7 +282,7 @@ export class IdentityService {
       return {
         user,
         initialPassword,
-        passwordHash: await bcrypt.hash(initialPassword, 10)
+        passwordHash: await hashPassword(initialPassword, 10)
       };
     }));
     const now = new Date();
@@ -363,7 +363,7 @@ export class IdentityService {
       if (reservation) throw new ConflictException('NKD sudah pernah diterbitkan dan tidak boleh dipakai ulang.');
     }
 
-    const passwordHash = await bcrypt.hash(payload.password, 10);
+    const passwordHash = await hashPassword(payload.password, 10);
 
     return this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -441,7 +441,7 @@ export class IdentityService {
       }
     }
 
-    const passwordHash = payload.password ? await bcrypt.hash(payload.password, 10) : undefined;
+    const passwordHash = payload.password ? await hashPassword(payload.password, 10) : undefined;
     const birthDate = payload.birthDate !== undefined ? parseOptionalDate(payload.birthDate) : undefined;
     const shouldRevokeSessions = Boolean(passwordHash || payload.role !== undefined || payload.active !== undefined);
 
@@ -542,6 +542,9 @@ export class IdentityService {
       closedEscalations,
       createdPicketNotes,
       updatedPicketNotes,
+      createdDumasComplaints,
+      updatedDumasComplaints,
+      dumasComplaintsAsStudent,
       actorAudits,
       smartCards,
       authSessions,
@@ -571,6 +574,9 @@ export class IdentityService {
       this.prisma.reconciliationEscalation.count({ where: { closedById: userId } }),
       this.prisma.picketNote.count({ where: { createdById: userId } }),
       this.prisma.picketNote.count({ where: { updatedById: userId } }),
+      this.prisma.dumasComplaint.count({ where: { createdById: userId } }),
+      this.prisma.dumasComplaint.count({ where: { updatedById: userId } }),
+      this.prisma.dumasComplaint.count({ where: { studentId: userId } }),
       this.prisma.auditEntry.count({ where: { actorId: userId } }),
       this.prisma.smartCard.count({ where: { userId } }),
       this.prisma.authSession.count({ where: { userId } }),
@@ -602,6 +608,9 @@ export class IdentityService {
       closedEscalations,
       createdPicketNotes,
       updatedPicketNotes,
+      createdDumasComplaints,
+      updatedDumasComplaints,
+      dumasComplaintsAsStudent,
       actorAudits,
       smartCards,
       authSessions,
@@ -635,6 +644,9 @@ export class IdentityService {
       closedEscalations: 'eskalasi ditutup',
       createdPicketNotes: 'catatan buku piket',
       updatedPicketNotes: 'perubahan buku piket',
+      createdDumasComplaints: 'pengaduan DUMAS dibuat',
+      updatedDumasComplaints: 'perubahan pengaduan DUMAS',
+      dumasComplaintsAsStudent: 'pengaduan DUMAS terkait siswa',
       actorAudits: 'catatan audit sebagai pelaku',
       smartCards: 'kartu tertaut',
       authSessions: 'sesi login',
@@ -942,7 +954,7 @@ export class IdentityService {
       return {
         row,
         nkd,
-        passwordHash: await bcrypt.hash(row.password!.trim(), 10),
+        passwordHash: await hashPassword(row.password!.trim(), 10),
         birthDate: parseOptionalDate(row.birthDate)
       };
     }));
@@ -1106,7 +1118,7 @@ export class IdentityService {
     const preparedPasswords = new Map<number, { plaintext: string; hash: string }>();
     for (const row of [...creatable, ...updatable.filter((row) => row.passwordWillBeReset)]) {
       const plaintext = generateSchoolImportPassword();
-      preparedPasswords.set(row.index, { plaintext, hash: await bcrypt.hash(plaintext, 10) });
+      preparedPasswords.set(row.index, { plaintext, hash: await hashPassword(plaintext, 10) });
     }
 
     return this.prisma.$transaction(async (tx) => {

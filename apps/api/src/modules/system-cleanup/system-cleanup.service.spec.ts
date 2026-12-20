@@ -16,6 +16,7 @@ function makePrisma() {
     attendanceOverride: { count: jest.fn().mockResolvedValue(0) },
     attendanceCorrectionEvent: { count: jest.fn().mockResolvedValue(0) },
     picketNote: { count: jest.fn().mockResolvedValue(0) },
+    dumasComplaint: { count: jest.fn().mockResolvedValue(0) },
     user: {
       findMany: jest.fn().mockResolvedValue([{ id: 'u1', username: 'contract.user.create.1', fullName: 'Contract User', role: Role.SISWA }])
     },

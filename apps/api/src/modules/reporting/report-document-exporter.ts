@@ -18,6 +18,7 @@ import {
   TextRun,
   WidthType
 } from 'docx';
+import { renderCsvViaRust, renderXlsxViaRust, shouldUseRustXlsx } from './doc-worker.bridge';
 
 export type ExportFormat = 'csv' | 'xlsx' | 'pdf' | 'docx';
 
@@ -611,10 +612,18 @@ async function buildDocx(model: ReportDocumentModel): Promise<Buffer> {
 
 export async function renderReportDocument(model: ReportDocumentModel, format: ExportFormat): Promise<RenderedReport> {
   if (format === 'csv') {
-    return { buffer: buildCsv(model), contentType: 'text/csv; charset=utf-8', extension: format };
+    const rustBuffer = await renderCsvViaRust(model);
+    return { buffer: rustBuffer ?? buildCsv(model), contentType: 'text/csv; charset=utf-8', extension: format };
   }
   if (format === 'xlsx') {
-    return { buffer: await buildXlsx(model), contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', extension: format };
+    const rustBuffer = shouldUseRustXlsx(model.rows.length)
+      ? await renderXlsxViaRust(model, 'constant-memory')
+      : null;
+    return {
+      buffer: rustBuffer ?? await buildXlsx(model),
+      contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      extension: format
+    };
   }
   if (format === 'pdf') {
     return { buffer: await buildPdf(model), contentType: 'application/pdf', extension: format };

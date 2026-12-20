@@ -1,18 +1,14 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  darkMode: 'class',
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: ['selector', '[data-theme="dark"]'],
+  content: ['./index.html', './src/**/*.{ts,tsx,js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        display: ['Merriweather', 'Georgia', 'serif'],
-        body: ['Segoe UI', 'Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Consolas', 'monospace']
-      },
-      boxShadow: {
-        soft: '0 12px 30px rgba(16, 32, 22, 0.07)',
-        softDark: '0 16px 40px rgba(0, 0, 0, 0.34)'
+        display: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        body: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
       },
       keyframes: {
         toastIn: {

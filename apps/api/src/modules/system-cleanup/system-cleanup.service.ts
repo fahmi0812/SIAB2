@@ -18,7 +18,8 @@ const PROTECTED_DATA = [
   'Override presensi',
   'Sesi/jadwal kelas',
   'Papan anomali',
-  'Buku piket'
+  'Buku piket',
+  'Pengaduan DUMAS'
 ];
 const PILOT_CONFIRM_TEXT = 'BERSIHKAN PILOT';
 
@@ -64,6 +65,7 @@ export class SystemCleanupService {
       this.prisma.attendanceOverride.count({ where: { OR: [{ studentId: userId }, { createdById: userId }] } }),
       this.prisma.attendanceCorrectionEvent.count({ where: { actorId: userId } }),
       this.prisma.picketNote.count({ where: { OR: [{ createdById: userId }, { updatedById: userId }] } }),
+      this.prisma.dumasComplaint.count({ where: { OR: [{ createdById: userId }, { updatedById: userId }, { studentId: userId }] } }),
       this.prisma.smartCard.count({ where: { userId } })
     ]);
     return counts.reduce((sum, item) => sum + item, 0);

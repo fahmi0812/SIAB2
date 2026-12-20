@@ -135,18 +135,6 @@ Data Akun/*.csv
 outputs/
 runtime/
 
-# Local AI agent files and internal notes (not part of the public repo)
-CLAUDE.md
-AGENTS.md
-**/AGENTS.md
-.pi/
-Laporan/
-prd*.md
-/.xlsx
-/IMPLEMENTATION_PLAN.md
-/IMPLEMENTATION-GAP-REPORT.md
-/PIXEL-PERFECT-PORT-MAP.md
-/PIXEL-PERFECT-SOURCE-OF-TRUTH.md
-/SIAB2_REDESIGN_RESET_STATUS.md
-/AUDIT.md
-/LATEST_AUDIT.md
+# Rust Wave 1 doc_worker build outputs
+rust/*/target/
+apps/api/bin/doc_worker

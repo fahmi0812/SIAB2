@@ -15,7 +15,7 @@ The canonical product baseline is:
 
 ## Why this reconciles PRD and README
 
-PRD v2.2 (internal document, not included in this repository) describes the baseline as card-gate primary and QR as an extension point. Later accepted ADR/history introduced the official Android QR reader as a production reader adapter without changing the non-negotiable product model: QR is still a **reader/device path**, not student self-attendance and not a classroom input method.
+`prd-ehadir-v2_2.md` describes the baseline as card-gate primary and QR as an extension point. Later accepted ADR/history introduced the official Android QR reader as a production reader adapter without changing the non-negotiable product model: QR is still a **reader/device path**, not student self-attendance and not a classroom input method.
 
 Therefore, PRD v2.2 remains valid with this amendment: **Android QR reader is an accepted production gate/prayer reader adapter alongside smart card hardware.**
 

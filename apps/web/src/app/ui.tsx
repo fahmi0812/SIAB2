@@ -2,20 +2,45 @@ import { createContext, useContext } from 'react';
 import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
 import { AlertTriangle, Check, Cpu, Loader2, RefreshCw, X } from 'lucide-react';
 import { initials } from './api';
+import { useTheme } from './theme';
 import type { ApiState, Column, PaginationMeta, ToastMessage } from './types';
+
+export function ThemeToggleButton({ id = 'theme-toggle', className = '' }: { id?: string; className?: string }) {
+  const { theme, toggleTheme } = useTheme();
+  const nextLabel = theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+  return (
+    <button
+      id={id}
+      type="button"
+      className={`theme-toggle-btn ${className}`.trim()}
+      onClick={toggleTheme}
+      aria-label={nextLabel}
+      aria-pressed={theme === 'dark'}
+      title={nextLabel}
+    >
+      <svg className="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+      </svg>
+      <svg className="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </svg>
+    </button>
+  );
+}
 
 export function ToastHost({ toasts, onClose }: { toasts: ToastMessage[]; onClose: (id: number) => void }) {
   if (!toasts.length) return null;
   return (
-    <div style={{ position: 'fixed', top: 18, right: 18, zIndex: 600, display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 420 }}>
+    <div className="toast-host">
       {toasts.map((t) => {
         const icon = t.type === 'bad' ? <AlertTriangle size={16} aria-hidden="true" /> : t.type === 'warn' ? <AlertTriangle size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />;
         return (
-          <div key={t.id} className={`toast ${t.type || ''}`} role="status" aria-live="polite" style={{ position: 'static', minWidth: 280, maxWidth: 480, right: 'auto', top: 'auto' }}>
+          <div key={t.id} className={`toast ${t.type || ''}`} role="status" aria-live="polite">
             <div className="row" style={{ gap: 10 }}>
               {icon}
               <span style={{ flex: 1, lineHeight: 1.4 }}>{t.message}</span>
-              <button className="btn icon ghost" style={{ width: 32, height: 32, minWidth: 32, minHeight: 32 }} onClick={() => onClose(t.id!)} aria-label="Tutup notifikasi"><X size={14} /></button>
+              <button type="button" className="btn icon ghost" style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }} onClick={() => onClose(t.id!)} aria-label="Tutup notifikasi"><X size={16} aria-hidden="true" /></button>
             </div>
           </div>
         );
@@ -100,16 +125,40 @@ export function statusLabel(status?: string | null): string {
     GURU_MAPEL: 'Guru Mapel',
     GURU_PIKET: 'Guru Piket',
     SISWA: 'Siswa',
-    DEVELOPER: 'Developer'
+    DEVELOPER: 'Developer',
+    BARU: 'Baru',
+    DIPROSES: 'Diproses',
+    SELESAI: 'Selesai',
+    DITOLAK: 'Ditolak'
   } as Record<string, string>)[String(status)] || status || '—';
 }
 
+const ATTENDANCE_STATUS_CODE: Record<string, string> = {
+  HADIR: 'H',
+  TELAT: 'T',
+  IZIN: 'I',
+  SAKIT: 'S',
+  ALPA: 'A',
+  BARU: 'B',
+  DIPROSES: 'P',
+  SELESAI: '✓',
+  DITOLAK: 'X'
+};
+
 export function StatusPill({ status }: { status?: string | null }) {
+  const key = String(status || '');
   const tone = ({
     HADIR: 'ok', TELAT: 'warn', IZIN: 'info', SAKIT: 'acc', ALPA: 'bad', EXCUSED_ABSENCE: 'info', ALPA_MENGAJAR: 'bad',
-    OPEN: 'ok', CLOSED: '', SCHEDULED: '', MISSED: 'bad', ACTIVE: 'ok', LOST: 'bad', INACTIVE: '', REVOKED: 'bad', RESOLVED: 'ok', QUEUED: 'warn', IN: 'ok', OUT: 'info', WARN: 'warn', URGENT: 'bad', PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad', CANCELLED: '', DINAS_LUAR: 'info', IN_REVIEW: 'info', ESCALATED: 'warn', HIGH: 'warn', LOW: 'info', GATE_TAP: 'ok', ANOMALY: 'warn', SESSION_OPENED: 'ok', SESSION_CLOSED: 'info', CLASS_ATTENDANCE: 'info', TEACHER_CHECKIN: 'ok', TEACHER_CHECKOUT: 'info', GATE: 'ok', QR_ANDROID: 'ok', GATE_IN: 'ok', GATE_OUT: 'info', MUSHOLA: 'info', CLASS: 'warn', MANUAL: 'info', DHUHA: 'ok', DZUHUR: 'ok', ASHAR: 'ok', HADIR_LENGKAP: 'ok', BELUM_SCAN_DATANG: 'warn', BELUM_SCAN_PULANG: 'warn', BELUM_ABSEN_KELAS: 'warn', BELUM_SCAN_SHOLAT: 'warn', PERLU_VERIFIKASI: 'bad', BELUM_SCAN_GERBANG: 'warn', BELUM_SCAN_DHUHA: 'warn', BELUM_SCAN_DZUHUR: 'warn', BELUM_SCAN_ASHAR: 'warn', BELUM_SCAN_KELUAR_GERBANG: 'warn', KEPALA_SEKOLAH: 'acc', DEVELOPER: 'acc'
-  } as Record<string, string>)[String(status)] || '';
-  return <Pill tone={tone}>{statusLabel(status)}</Pill>;
+    OPEN: 'ok', CLOSED: '', SCHEDULED: '', MISSED: 'bad', ACTIVE: 'ok', LOST: 'bad', INACTIVE: '', REVOKED: 'bad', RESOLVED: 'ok', QUEUED: 'warn', IN: 'ok', OUT: 'info', WARN: 'warn', URGENT: 'bad', PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad', CANCELLED: '', DINAS_LUAR: 'info', IN_REVIEW: 'info', ESCALATED: 'warn', HIGH: 'warn', LOW: 'info', GATE_TAP: 'ok', ANOMALY: 'warn', SESSION_OPENED: 'ok', SESSION_CLOSED: 'info', CLASS_ATTENDANCE: 'info', TEACHER_CHECKIN: 'ok', TEACHER_CHECKOUT: 'info', GATE: 'ok', QR_ANDROID: 'ok', GATE_IN: 'ok', GATE_OUT: 'info', MUSHOLA: 'info', CLASS: 'warn', MANUAL: 'info', DHUHA: 'ok', DZUHUR: 'ok', ASHAR: 'ok', HADIR_LENGKAP: 'ok', BELUM_SCAN_DATANG: 'warn', BELUM_SCAN_PULANG: 'warn', BELUM_ABSEN_KELAS: 'warn', BELUM_SCAN_SHOLAT: 'warn', PERLU_VERIFIKASI: 'bad', BELUM_SCAN_GERBANG: 'warn', BELUM_SCAN_DHUHA: 'warn', BELUM_SCAN_DZUHUR: 'warn', BELUM_SCAN_ASHAR: 'warn', BELUM_SCAN_KELUAR_GERBANG: 'warn', KEPALA_SEKOLAH: 'acc', DEVELOPER: 'acc', BARU: 'info', DIPROSES: 'warn', SELESAI: 'ok', DITOLAK: 'bad'
+  } as Record<string, string>)[key] || '';
+  const code = ATTENDANCE_STATUS_CODE[key];
+  const semanticTone = [tone, code ? key.toLowerCase() : ''].filter(Boolean).join(' ');
+  return (
+    <Pill tone={semanticTone} dot={!code}>
+      {code ? <span className="status-code" aria-hidden="true">{code}</span> : null}
+      <span>{statusLabel(status)}</span>
+    </Pill>
+  );
 }
 
 function toFiniteNumber(value: unknown, fallback = 0): number {
@@ -138,14 +187,42 @@ function pickLabel(row: Record<string, any>, keys: string[], fallback: string): 
 
 export function ProgressRing({ value, label, sub }: { value: number; label: ReactNode; sub?: ReactNode }) {
   const pct = clampPercent(value);
-  return <div className="chart-ring-wrap"><div className="chart-ring" style={{ '--value': pct } as any}><span>{Math.round(pct)}%</span></div><div><div className="chart-title">{label}</div>{sub && <div className="chart-sub">{sub}</div>}</div></div>;
+  const radius = 46;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - pct / 100);
+  return (
+    <div className="chart-ring-wrap">
+      <div className="chart-ring chart-ring-svg" style={{ '--value': pct } as any}>
+        <svg viewBox="0 0 116 116" width="116" height="116" aria-hidden="true">
+          <circle cx="58" cy="58" r={radius} fill="none" stroke="var(--bg-raised)" strokeWidth="14" />
+          <circle
+            cx="58"
+            cy="58"
+            r={radius}
+            fill="none"
+            stroke="var(--chart-hadir)"
+            strokeWidth="14"
+            strokeLinecap="butt"
+            strokeDasharray={circumference}
+            strokeDashoffset={dashOffset}
+            transform="rotate(-90 58 58)"
+          />
+        </svg>
+        <span className="tabular">{Math.round(pct)}%</span>
+      </div>
+      <div>
+        <div className="chart-title">{label}</div>
+        {sub && <div className="chart-sub">{sub}</div>}
+      </div>
+    </div>
+  );
 }
 
 export function StackedBar({ segments, total }: { segments: Array<{ label: ReactNode; value: number; tone?: string }>; total?: number }) {
   const safeSegments = segments.map((segment) => ({ ...segment, value: Math.max(0, toFiniteNumber(segment.value)) })).filter((segment) => segment.value > 0);
   const sum = Math.max(1, total ?? safeSegments.reduce((acc, segment) => acc + segment.value, 0));
   if (!safeSegments.length) return <div className="chart-empty small">Belum ada data.</div>;
-  return <div className="stacked-chart"><div className="stacked-track">{safeSegments.map((segment, index) => <span key={index} className={`stacked-seg ${segment.tone || ''}`} style={{ width: `${Math.max(3, (segment.value / sum) * 100)}%` }} title={`${segment.label}: ${segment.value}`} />)}</div><div className="stacked-legend">{safeSegments.map((segment, index) => <span key={index}><i className={segment.tone || ''} />{segment.label}<b>{segment.value}</b></span>)}</div></div>;
+  return <div className="stacked-chart"><div className="stacked-track">{safeSegments.map((segment, index) => <span key={index} className={`stacked-seg ${segment.tone || ''}`} style={{ width: `${Math.max(3, (segment.value / sum) * 100)}%` }} title={`${segment.label}: ${segment.value}`} />)}</div><div className="stacked-legend">{safeSegments.map((segment, index) => <span key={index}><i className={segment.tone || ''} />{segment.label}<b className="tabular">{segment.value}</b></span>)}</div></div>;
 }
 
 export function TrendChart({ data, valueKeys = ['coveragePercent', 'value', 'percent'], labelKeys = ['label', 'dateLabel', 'date'] }: { data: unknown; valueKeys?: string[]; labelKeys?: string[] }) {
@@ -154,7 +231,7 @@ export function TrendChart({ data, valueKeys = ['coveragePercent', 'value', 'per
   return <div className="trend-chart" aria-label="Grafik tren">{rows.map((row, index) => {
     const value = clampPercent(pickValue(row, valueKeys));
     const label = pickLabel(row, labelKeys, `H-${rows.length - index - 1}`);
-    return <div className="trend-col" key={row.id || row.date || row.label || index} title={`${label}: ${Math.round(value)}%`}><div className="trend-value">{Math.round(value)}%</div><div className="trend-track"><div className="trend-bar" style={{ height: `${Math.max(4, value)}%` }} /></div><div className="trend-label">{label}</div></div>;
+    return <div className="trend-col" key={row.id || row.date || row.label || index} title={`${label}: ${Math.round(value)}%`}><div className="trend-value tabular">{Math.round(value)}%</div><div className="trend-track"><div className="trend-bar" style={{ height: `${Math.max(4, value)}%`, background: 'var(--chart-hadir)' }} /></div><div className="trend-label">{label}</div></div>;
   })}</div>;
 }
 
@@ -162,26 +239,61 @@ export function StatusDonut({ counts, title = 'Komposisi status' }: { counts: Re
   const entries = Object.entries(counts || {}).map(([key, value]) => ({ key, value: Math.max(0, toFiniteNumber(value)) })).filter((entry) => entry.value > 0);
   const total = entries.reduce((acc, entry) => acc + entry.value, 0);
   if (!total) return <div className="chart-empty small">Belum ada status yang tercatat.</div>;
-  let cursor = 0;
-  const gradient = entries.map((entry, index) => {
-    const start = cursor;
-    const end = cursor + (entry.value / total) * 100;
-    cursor = end;
-    return `var(--chart-${String(entry.key).toLowerCase()}, var(--accent)) ${start}% ${end}%`;
-  }).join(', ');
-  return <div className="donut-panel"><div className="donut" style={{ background: `conic-gradient(${gradient})` }}><span>{total}</span></div><div><div className="chart-title">{title}</div><div className="donut-legend">{entries.map((entry) => <span key={entry.key}><i style={{ background: `var(--chart-${entry.key.toLowerCase()}, var(--accent))` }} />{statusLabel(entry.key)}<b>{entry.value}</b></span>)}</div></div></div>;
+  const radius = 46;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  return (
+    <div className="donut-panel">
+      <div className="donut donut-svg">
+        <svg viewBox="0 0 116 116" width="116" height="116" aria-hidden="true">
+          <circle cx="58" cy="58" r={radius} fill="none" stroke="var(--bg-raised)" strokeWidth="16" />
+          {entries.map((entry) => {
+            const segmentLen = (entry.value / total) * circumference;
+            const currentOffset = offset;
+            offset += segmentLen;
+            return (
+              <circle
+                key={entry.key}
+                cx="58"
+                cy="58"
+                r={radius}
+                fill="none"
+                stroke={`var(--chart-${String(entry.key).toLowerCase()}, var(--chart-hadir))`}
+                strokeWidth="16"
+                strokeDasharray={`${segmentLen} ${Math.max(0, circumference - segmentLen)}`}
+                strokeDashoffset={-currentOffset}
+                transform="rotate(-90 58 58)"
+              />
+            );
+          })}
+        </svg>
+        <span className="tabular">{total}</span>
+      </div>
+      <div>
+        <div className="chart-title">{title}</div>
+        <div className="donut-legend">
+          {entries.map((entry) => (
+            <span key={entry.key}>
+              <i style={{ background: `var(--chart-${entry.key.toLowerCase()}, var(--chart-hadir))` }} />
+              {statusLabel(entry.key)}
+              <b className="tabular">{entry.value}</b>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function HorizontalBarList({ data, labelKeys = ['label', 'name', 'fullName', 'classCode', 'subjectName'], valueKeys = ['coveragePercent', 'percent', 'value', 'total', 'count', 'hadir', 'sessions'], maxValue }: { data: unknown; labelKeys?: string[]; valueKeys?: string[]; maxValue?: number }) {
   const rows = (Array.isArray(data) ? data : (data as any)?.items || []).map((row: Record<string, any>, index: number) => ({ label: pickLabel(row, labelKeys, `Data ${index + 1}`), value: pickValue(row, valueKeys, NaN) })).filter((row: { value: number }) => Number.isFinite(row.value)).slice(0, 8);
   if (!rows.length) return <div className="chart-empty small">Belum ada angka yang bisa dibuat grafik.</div>;
   const max = Math.max(1, maxValue ?? Math.max(...rows.map((row: { value: number }) => row.value)));
-  return <div className="hbar-list">{rows.map((row: { label: string; value: number }, index: number) => <div className="hbar-row" key={`${row.label}-${index}`}><div className="hbar-label">{row.label}</div><div className="hbar-track"><span style={{ width: `${Math.max(3, (row.value / max) * 100)}%` }} /></div><div className="hbar-value">{Math.round(row.value)}</div></div>)}</div>;
+  return <div className="hbar-list">{rows.map((row: { label: string; value: number }, index: number) => <div className="hbar-row" key={`${row.label}-${index}`}><div className="hbar-label">{row.label}</div><div className="hbar-track"><span style={{ width: `${Math.max(3, (row.value / max) * 100)}%`, background: 'var(--chart-hadir)' }} /></div><div className="hbar-value tabular">{Math.round(row.value)}</div></div>)}</div>;
 }
 
 export function Avatar({ name = 'User', size = '' }: { name?: string; size?: string }) {
-  const hue = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
-  return <div className={`ava ${size}`} style={{ background: `oklch(0.35 0.08 ${hue})`, color: `oklch(0.88 0.07 ${hue})` }}>{initials(name)}</div>;
+  return <div className={`ava ${size}`} style={{ background: 'var(--bg-accent-tint)', color: 'var(--action-primary)', border: '1px solid var(--border-control)' }}>{initials(name)}</div>;
 }
 
 export interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -375,7 +487,7 @@ export function DataTable<T extends Record<string, any>>({ rows, columns, empty 
 
 export function Pagination({ meta, onPage }: { meta: PaginationMeta; onPage: (page: number) => void }) {
   if (!meta || (meta.totalPages || 1) <= 1) return null;
-  return <div className="row pagination siab2-pagination"><Btn size="sm" disabled={(meta.page || 1) <= 1} onClick={() => onPage((meta.page || 1) - 1)}>Sebelumnya</Btn><span className="mono muted">Hal {meta.page} / {meta.totalPages} · {meta.total} data</span><Btn size="sm" disabled={(meta.page || 1) >= (meta.totalPages || 1)} onClick={() => onPage((meta.page || 1) + 1)}>Berikutnya</Btn></div>;
+  return <div className="row pagination siab2-pagination"><Btn size="sm" disabled={(meta.page || 1) <= 1} onClick={() => onPage((meta.page || 1) - 1)}>Sebelumnya</Btn><span className="mono muted tabular">Hal {meta.page} / {meta.totalPages} · {meta.total} data</span><Btn size="sm" disabled={(meta.page || 1) >= (meta.totalPages || 1)} onClick={() => onPage((meta.page || 1) + 1)}>Berikutnya</Btn></div>;
 }
 
 export function StatCardPremium({ icon, label, value, sub, tone = '', onClick }: { icon?: ReactNode; label: string; value: ReactNode; sub?: ReactNode; tone?: string; onClick?: () => void }) {
@@ -384,7 +496,7 @@ export function StatCardPremium({ icon, label, value, sub, tone = '', onClick }:
       <div className={`stat-icon ${tone}`}>{icon || <Check size={18} />}</div>
       <div className="stat-main">
         <div className="stat-label">{label}</div>
-        <div className="stat-num">{value}</div>
+        <div className="stat-num tabular">{value}</div>
         {sub && <div className={`stat-delta ${tone}`}>{sub}</div>}
       </div>
     </div>

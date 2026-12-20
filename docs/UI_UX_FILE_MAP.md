@@ -59,6 +59,7 @@ File utama:
 | `/admin/history` | `HistoryPage` | Riwayat scan gerbang/mushola/kelas |
 | `/admin/anomaly` | `AnomalyPage`, `ResolveFlagModal` | Masalah/anomali dan modal penyelesaian |
 | `/admin/picket` | `PicketBookPage` | Catatan piket |
+| `/admin/dumas` | `DumasPage` | DUMAS / pengaduan masyarakat, unggah dan pratinjau PDF |
 | `/admin/master-data` | `MasterDataPage`, `UsersPanel`, `StudentsPanel`, `StudentImportPanel`, `EnrollPanel`, `ImportPanel` | Akun, siswa, kelas, import data sekolah |
 | `/admin/schedule` | `SchedulePage` | Jadwal kelas |
 | `/admin/devices` | `DevicesPage`, `QrCredentialPanel`, `ReadinessStat`, `AndroidReaderPanel`, `MobileVersionPanel`, `CardsPanel`, `ReadersPanel`, `ManualQrScanPanel` | HP scanner, QR kartu, kesiapan cetak kartu |

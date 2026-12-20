@@ -2,9 +2,10 @@ import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthService } from './auth.service';
 
-jest.mock('bcryptjs', () => ({
-  compare: jest.fn(async () => true),
-  hash: jest.fn(async () => 'new-password-hash')
+jest.mock('../../common/password-hash', () => ({
+  comparePassword: jest.fn(async () => true),
+  hashPassword: jest.fn(async () => 'new-password-hash'),
+  getActivePasswordHashEngine: jest.fn(() => 'native-bcrypt')
 }));
 
 function makeService() {

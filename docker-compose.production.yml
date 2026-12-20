@@ -190,10 +190,13 @@ services:
       ANDROID_APK_MAX_BYTES: ${ANDROID_APK_MAX_BYTES:-157286400}
       LEAVE_ATTACHMENT_DIR: ${LEAVE_ATTACHMENT_DIR:-/app/uploads/teacher-leave}
       LEAVE_ATTACHMENT_MAX_BYTES: ${LEAVE_ATTACHMENT_MAX_BYTES:-5242880}
+      DUMAS_PDF_DIR: ${DUMAS_PDF_DIR:-/app/uploads/dumas}
+      DUMAS_PDF_MAX_BYTES: ${DUMAS_PDF_MAX_BYTES:-8388608}
       PORT: 3000
     volumes:
       - android_apk_releases:/app/uploads/android-apk-releases
       - teacher_leave_attachments:/app/uploads/teacher-leave
+      - dumas_pdfs:/app/uploads/dumas
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -321,3 +324,4 @@ volumes:
   redis_data:
   android_apk_releases:
   teacher_leave_attachments:
+  dumas_pdfs:

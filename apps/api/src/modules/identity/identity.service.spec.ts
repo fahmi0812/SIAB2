@@ -1,9 +1,10 @@
 import { CardStatus, QrCredentialStatus, Role } from '@prisma/client';
 import { IdentityService } from './identity.service';
 
-jest.mock('bcryptjs', () => ({
-  hash: jest.fn(async (value: string) => `hash:length:${value.length}`),
-  compare: jest.fn(async (value: string, hash: string) => hash === 'hash:pin:valid' ? value === '123456' : value === 'AdminPass#123')
+jest.mock('../../common/password-hash', () => ({
+  hashPassword: jest.fn(async (value: string) => `hash:length:${value.length}`),
+  comparePassword: jest.fn(async (value: string, hash: string) => hash === 'hash:pin:valid' ? value === '123456' : value === 'AdminPass#123'),
+  getActivePasswordHashEngine: jest.fn(() => 'native-bcrypt')
 }));
 
 function safeJson(value: unknown) {
@@ -33,6 +34,7 @@ function makePrisma() {
     reconciliationFlag: { count: jest.fn().mockResolvedValue(0) },
     reconciliationEscalation: { count: jest.fn().mockResolvedValue(0) },
     picketNote: { count: jest.fn().mockResolvedValue(0) },
+    dumasComplaint: { count: jest.fn().mockResolvedValue(0) },
     smartCard: { count: jest.fn().mockResolvedValue(0) },
     authSession: { count: jest.fn().mockResolvedValue(0) },
     qrCredential: { count: jest.fn().mockResolvedValue(0) },

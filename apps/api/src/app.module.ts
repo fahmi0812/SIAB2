@@ -17,6 +17,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { OutboxModule } from './modules/outbox/outbox.module';
 import { SmartCardModule } from './modules/smart-card/smart-card.module';
 import { PicketBookModule } from './modules/picket-book/picket-book.module';
+import { DumasModule } from './modules/dumas/dumas.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { TeacherLeaveModule } from './modules/teacher-leave/teacher-leave.module';
 import { StudentsModule } from './modules/students/students.module';
@@ -48,6 +49,7 @@ import { validateEnvironment } from './config/env.validation';
     MobileModule,
     SmartCardModule,
     PicketBookModule,
+    DumasModule,
     NotificationsModule,
     TeacherLeaveModule,
     StudentsModule,

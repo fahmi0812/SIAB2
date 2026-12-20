@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setRiskConfirmHandler } from '../../confirm';
-import { AndroidApkUpdatePage, AuditPage, DevicesPage, EarlyCheckoutEmergencyPage, LiveMonitorPage, MasterDataPage, PersonnelLeaveReviewPage, ReportsPage, SchedulePage, SessionsPage, SettingsPage, StudentDailyCompletenessPage, REPORT_FORMAT_OPTIONS, buildOfficialReportExportPath, buildWindowsCsv, formatReportPeriod, sanitizeSpreadsheetCell } from './AdminPages.jsx';
+import { AndroidApkUpdatePage, AuditPage, DevicesPage, DumasPage, EarlyCheckoutEmergencyPage, LiveMonitorPage, MasterDataPage, PersonnelLeaveReviewPage, ReportsPage, SchedulePage, SessionsPage, SettingsPage, StudentDailyCompletenessPage, REPORT_FORMAT_OPTIONS, buildOfficialReportExportPath, buildWindowsCsv, formatReportPeriod, sanitizeSpreadsheetCell } from './AdminPages.jsx';
 
 afterEach(() => {
   cleanup();
@@ -81,6 +81,56 @@ describe('personnel leave review', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tolak' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Pengajuan sudah diputuskan pengguna lain.');
+  });
+});
+
+describe('DUMAS / Pengaduan', () => {
+  it('creates a complaint then uploads the selected PDF', async () => {
+    const requests = [];
+    vi.stubGlobal('fetch', vi.fn(async (input, init = {}) => {
+      const url = String(input);
+      const method = String(init.method || 'GET').toUpperCase();
+      if (url.includes('/auth/csrf')) return new Response(JSON.stringify({ csrfToken: 'csrf-test' }), { status: 200, headers: { 'content-type': 'application/json' } });
+      if (method !== 'GET') requests.push({ url, method, body: init.body });
+      if (method === 'POST' && url.includes('/dumas-complaints') && !url.includes('/pdf')) {
+        return new Response(JSON.stringify({ id: 'dumas-1', title: 'Lampu rusak', hasPdf: false }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ items: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }));
+
+    render(<DumasPage notify={vi.fn()} />);
+    fireEvent.change(await screen.findByLabelText('Nama pelapor'), { target: { value: 'Bapak Andi' } });
+    fireEvent.change(screen.getByLabelText('Judul pengaduan'), { target: { value: 'Lampu rusak' } });
+    fireEvent.change(screen.getByLabelText('Kronologi pengaduan'), { target: { value: 'Lampu koridor mati sejak kemarin sore.' } });
+    const pdf = new globalThis.File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34])], 'bukti.pdf', { type: 'application/pdf' });
+    fireEvent.change(screen.getByLabelText('Unggah PDF pengaduan'), { target: { files: [pdf] } });
+    fireEvent.click(screen.getByRole('button', { name: /Simpan/i }));
+
+    await waitFor(() => expect(requests.some((item) => item.method === 'POST' && String(item.url).includes('/dumas-complaints') && !String(item.url).includes('/pdf'))).toBe(true));
+    await waitFor(() => {
+      const upload = requests.find((item) => String(item.url).includes('/dumas-complaints/dumas-1/pdf'));
+      expect(upload?.body).toBeInstanceOf(FormData);
+    });
+  });
+
+  it('opens a stored PDF in the preview panel', async () => {
+    const createObjectURL = vi.fn(() => 'blob:dumas-preview');
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL: vi.fn() });
+    vi.stubGlobal('fetch', vi.fn(async (input, init = {}) => {
+      const url = String(input);
+      if (url.includes('/auth/csrf')) return new Response(JSON.stringify({ csrfToken: 'csrf-test' }), { status: 200, headers: { 'content-type': 'application/json' } });
+      if (url.includes('/dumas-complaints/dumas-1/pdf')) {
+        return new Response(new Uint8Array([0x25, 0x50, 0x44, 0x46]), { status: 200, headers: { 'content-type': 'application/pdf', 'content-disposition': 'inline; filename="bukti.pdf"' } });
+      }
+      return new Response(JSON.stringify({
+        items: [{ id: 'dumas-1', title: 'Lampu rusak', reporterName: 'Bapak Andi', category: 'FASILITAS', status: 'BARU', hasPdf: true, pdfOriginalName: 'bukti.pdf', createdAt: '2026-10-29T00:00:00.000Z' }]
+      }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }));
+
+    render(<DumasPage notify={vi.fn()} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Lihat PDF' }));
+    expect(await screen.findByTitle('Pratinjau PDF bukti.pdf')).toBeInTheDocument();
+    expect(createObjectURL).toHaveBeenCalled();
   });
 });
 

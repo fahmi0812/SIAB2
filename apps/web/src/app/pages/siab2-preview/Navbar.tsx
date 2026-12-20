@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ThemeToggleButton } from '../../ui';
 
 const navLinks = [
   { id: 'beranda', label: 'Beranda' },
@@ -47,8 +48,8 @@ export default function Navbar() {
       <nav className="siab2p-nav-shell" aria-label="Navigasi utama SIAB2">
         <div className={`siab2p-nav ${scrolled ? 'siab2p-nav-scrolled' : ''}`}>
           <button className="siab2p-nav-brand" type="button" onClick={() => handleNavClick('beranda')} aria-label="Kembali ke beranda SIAB2">
-            <span className="siab2p-nav-logo-wrap">
-              <img src="/logoman1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
+            <span className="school-logo-badge siab2p-nav-logo-wrap">
+              <img src="/assets/logo-man1.jpeg" alt="Logo MAN 1 Rokan Hulu" />
             </span>
             <span className="siab2p-nav-brand-text">
               <strong>SIAB2</strong>
@@ -70,6 +71,7 @@ export default function Navbar() {
           </div>
 
           <div className="siab2p-nav-actions">
+            <ThemeToggleButton />
             <a className="siab2p-nav-cta" href="/siab2/login">
               <span>Masuk SIAB2 ↗</span>
             </a>

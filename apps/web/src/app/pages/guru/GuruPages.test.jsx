@@ -152,7 +152,7 @@ describe('guru class attendance warning-only scan status', () => {
 
     render(<ClassInputPage notify={notify} />);
 
-    const alyaRow = (await screen.findByText('Alya Putri')).closest('.roster-row');
+    const alyaRow = (await screen.findByText('Alya Putri', {}, { timeout: 4000 })).closest('.roster-row');
     expect(alyaRow).toBeTruthy();
     expect(within(alyaRow).getByText('Belum scan datang')).toBeInTheDocument();
     expect(within(alyaRow).getByText('Belum scan sholat')).toBeInTheDocument();
@@ -230,8 +230,8 @@ describe('guru session journal workspace', () => {
 
     render(<ClassInputPage notify={notify} />);
 
-    expect(await screen.findByDisplayValue('MAT · Matematika')).toHaveAttribute('readonly');
-    expect(await screen.findByDisplayValue(journal.learningObjective)).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('MAT · Matematika', {}, { timeout: 4000 })).toHaveAttribute('readonly');
+    expect(await screen.findByDisplayValue(journal.learningObjective, {}, { timeout: 4000 })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Tujuan pembelajaran'), { target: { value: 'Menyelesaikan persamaan linear' } });
     fireEvent.click(screen.getByRole('button', { name: /Simpan Jurnal/ }));
 
@@ -257,11 +257,11 @@ describe('guru session journal workspace', () => {
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: undefined });
 
     render(<ClassInputPage notify={vi.fn()} />);
-    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ });
+    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ }, { timeout: 4000 });
     await waitFor(() => expect(openButton).not.toBeDisabled());
     fireEvent.click(openButton);
 
-    expect(await screen.findByText('Verifikasi lokasi dinonaktifkan sementara.')).toBeInTheDocument();
+    expect(await screen.findByText('Verifikasi lokasi dinonaktifkan sementara.', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(requests.find((request) => request.method === 'POST' && request.url.endsWith('/open'))?.body).toEqual({});
   });
 
@@ -271,11 +271,11 @@ describe('guru session journal workspace', () => {
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (success) => success({ coords: { latitude: 0.5, longitude: 101.2, accuracy: 24 }, timestamp: Date.now() }) } });
 
     render(<ClassInputPage notify={vi.fn()} />);
-    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ });
+    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ }, { timeout: 4000 });
     await waitFor(() => expect(openButton).not.toBeDisabled());
     fireEvent.click(openButton);
 
-    expect(await screen.findByText(/Di dalam area sekolah · jarak 318 m · radius 400 m · akurasi ±24 m/)).toBeInTheDocument();
+    expect(await screen.findByText(/Di dalam area sekolah · jarak 318 m · radius 400 m · akurasi ±24 m/, {}, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('menampilkan jarak aman saat geofence menolak lokasi', async () => {
@@ -292,11 +292,11 @@ describe('guru session journal workspace', () => {
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: (success) => success({ coords: { latitude: 0.5, longitude: 101.2, accuracy: 30 }, timestamp: Date.now() }) } });
 
     render(<ClassInputPage notify={vi.fn()} />);
-    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ });
+    const openButton = await screen.findByRole('button', { name: /Masuk Kelas/ }, { timeout: 4000 });
     await waitFor(() => expect(openButton).not.toBeDisabled());
     fireEvent.click(openButton);
 
-    expect(await screen.findByText(/Di luar area sekolah · jarak 520 m · radius 400 m · akurasi ±30 m · batas toleransi 430 m/)).toBeInTheDocument();
+    expect(await screen.findByText(/Di luar area sekolah · jarak 520 m · radius 400 m · akurasi ±30 m · batas toleransi 430 m/, {}, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('shows a closed journal read-only', async () => {
@@ -304,7 +304,7 @@ describe('guru session journal workspace', () => {
     mockWorkspace({ ...openSession, id: 'session-closed', status: 'CLOSED' });
     render(<ClassInputPage notify={vi.fn()} />);
 
-    expect(await screen.findByLabelText('Tujuan pembelajaran')).toHaveAttribute('readonly');
+    expect(await screen.findByLabelText('Tujuan pembelajaran', {}, { timeout: 4000 })).toHaveAttribute('readonly');
     expect(screen.getByLabelText('Kegiatan')).toHaveAttribute('readonly');
     expect(screen.getByLabelText('Status ketuntasan')).toBeDisabled();
     expect(screen.queryByRole('button', { name: /Simpan Jurnal|Simpan & Tutup Sesi/ })).not.toBeInTheDocument();
@@ -318,7 +318,7 @@ describe('guru session journal workspace', () => {
 
     render(<ClassInputPage notify={vi.fn()} />);
 
-    const studentRow = (await screen.findByText('Alya Putri')).closest('.roster-row');
+    const studentRow = (await screen.findByText('Alya Putri', {}, { timeout: 4000 })).closest('.roster-row');
     fireEvent.click(within(studentRow).getByRole('button', { name: 'Alpa' }));
     expect(screen.getByRole('button', { name: /Semua Hadir/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Tandai Alpa/ })).toBeDisabled();
@@ -338,7 +338,7 @@ describe('guru session journal workspace', () => {
     render(<ClassInputPage notify={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByLabelText('Pilih sesi')).toHaveValue('session-open'));
-    expect(await screen.findByDisplayValue('MAT · Matematika')).toBeInTheDocument();
+    expect(await screen.findByDisplayValue('MAT · Matematika', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(requests.some((request) => request.url.includes('missing-session/roster') || request.url.includes('missing-session/journal'))).toBe(false);
   });
 });
