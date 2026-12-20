@@ -7,7 +7,9 @@
     <script>
       (function () {
         try {
-          if (window.localStorage && window.localStorage.getItem('siab2_theme') === 'dark') {
+          var saved = window.localStorage ? window.localStorage.getItem('siab2_theme') : null;
+          var prefersDark = !saved && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || prefersDark) {
             document.documentElement.dataset.theme = 'dark';
             var m = document.querySelector('meta[name="theme-color"]');
             if (m) m.setAttribute('content', '#0F1F10');

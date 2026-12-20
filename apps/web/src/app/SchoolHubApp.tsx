@@ -22,6 +22,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Lock,
+  Megaphone,
   LogOut,
   Menu,
   Radar,
@@ -84,6 +85,7 @@ const IdCardGeneratorAccessPage = lazyPage(loadAdminPages, 'IdCardGeneratorAcces
 const NotificationsPage = lazyPage(loadAdminPages, 'NotificationsPage');
 const OperationalExportPage = lazyPage(loadAdminPages, 'OperationalExportPage');
 const PicketBookPage = lazyPage(loadAdminPages, 'PicketBookPage');
+const DumasPage = lazyPage(loadAdminPages, 'DumasPage');
 const PicketDashboardPage = lazyPage(loadAdminPages, 'PicketDashboardPage');
 const PrincipalDashboard = lazyPage(loadAdminPages, 'PrincipalDashboard');
 const PrayerAttendancePage = lazyPage(loadAdminPages, 'PrayerAttendancePage');
@@ -190,6 +192,7 @@ export const ROUTES = [
   { path: '/admin/prayer-attendance', area: 'Admin/TU', title: 'Sholat Siswa', roles: ['ADMIN_TU', 'KEPALA_SEKOLAH', 'DEVELOPER'], capabilities: ['reports.school.read'], render: ({ notify }) => <PrayerAttendancePage notify={notify} /> },
   { path: '/admin/anomaly', area: 'Admin/TU', title: 'Masalah yang Perlu Dicek', roles: ['ADMIN_TU', 'GURU_PIKET', 'DEVELOPER'], capabilities: ['reconciliation.read'], render: ({ notify }) => <AnomalyPage notify={notify} /> },
   { path: '/admin/picket', area: 'Admin/TU', title: 'Catatan Piket', roles: ['ADMIN_TU', 'GURU_PIKET', 'DEVELOPER'], capabilities: ['reconciliation.read'], render: ({ notify }) => <PicketBookPage notify={notify} /> },
+  { path: '/admin/dumas', area: 'Admin/TU', title: 'DUMAS / Pengaduan', roles: ['ADMIN_TU', 'GURU_PIKET', 'DEVELOPER'], capabilities: ['reconciliation.read'], render: ({ notify }) => <DumasPage notify={notify} /> },
   { path: '/admin/master-data', area: 'Admin/TU', title: 'Akun & Data Sekolah', roles: ['ADMIN_TU', 'DEVELOPER'], capabilities: ['users.read', 'academic.read'], render: ({ notify }) => <MasterDataPage notify={notify} /> },
   { path: '/admin/master-data/id-card-generator', area: 'Admin/TU', title: 'Generator Kartu Tanda Pengenal', roles: ['ADMIN_TU', 'OPERATOR_IT', 'DEVELOPER'], capabilities: ['devices.read'], render: () => <IdCardGeneratorAccessPage /> },
   { path: '/admin/schedule', area: 'Admin/TU', title: 'Jadwal Kelas', roles: ['ADMIN_TU', 'DEVELOPER'], capabilities: ['schedules.read'], render: ({ notify }) => <SchedulePage notify={notify} /> },
@@ -240,7 +243,7 @@ function navItem(section: string, path: AppRoutePath, icon: NavIcon, label = ROU
 const NAV_ITEMS_BY_ROLE: Record<NavKey, NavItem[]> = {
   admin: [
     navItem('MULAI HARI INI', '/admin/dashboard', LayoutDashboard, 'Ringkasan Hari Ini'), navItem('MULAI HARI INI', '/admin/sessions', Radar, 'Cek Sesi Kelas'), navItem('MULAI HARI INI', '/admin/anomaly', Flag, 'Cek Masalah'), navItem('MULAI HARI INI', '/admin/live-monitor', Activity, 'Aktivitas Sekarang'),
-    navItem('KERJA HARIAN', '/admin/staff-attendance', Users, 'Kepala/Staf Hadir'), navItem('KERJA HARIAN', '/admin/student-completeness', CheckSquare, 'Kehadiran Lengkap Siswa'), navItem('KERJA HARIAN', '/admin/prayer-attendance', CheckSquare, 'Sholat Siswa'), navItem('KERJA HARIAN', '/admin/history', BookOpen, 'Riwayat Scan'), navItem('KERJA HARIAN', '/admin/picket', ListChecks, 'Catatan Piket'), navItem('KERJA HARIAN', '/admin/izin-personel', CheckSquare, 'Izin Personel'), navItem('DATA SEKOLAH', '/admin/master-data', Users, 'Akun & Data Sekolah'), navItem('DATA SEKOLAH', '/admin/schedule', Calendar, 'Jadwal Kelas'),
+    navItem('KERJA HARIAN', '/admin/staff-attendance', Users, 'Kepala/Staf Hadir'), navItem('KERJA HARIAN', '/admin/student-completeness', CheckSquare, 'Kehadiran Lengkap Siswa'), navItem('KERJA HARIAN', '/admin/prayer-attendance', CheckSquare, 'Sholat Siswa'), navItem('KERJA HARIAN', '/admin/history', BookOpen, 'Riwayat Scan'), navItem('KERJA HARIAN', '/admin/picket', ListChecks, 'Catatan Piket'), navItem('KERJA HARIAN', '/admin/dumas', Megaphone, 'DUMAS / Pengaduan'), navItem('KERJA HARIAN', '/admin/izin-personel', CheckSquare, 'Izin Personel'), navItem('DATA SEKOLAH', '/admin/master-data', Users, 'Akun & Data Sekolah'), navItem('DATA SEKOLAH', '/admin/schedule', Calendar, 'Jadwal Kelas'),
     navItem('PRIBADI', '/admin/izin-saya', Calendar, 'Izin Saya'),
     navItem('PRIBADI', '/admin/kehadiran-saya', UserIcon, 'Kehadiran Saya'),
     navItem('PERANGKAT', '/admin/devices', CreditCard, 'HP Scanner & Kartu'), navItem('PERANGKAT', '/admin/android-apk-update', Download, 'APK Update Center'), navItem('LAPORAN', '/admin/reports', FileText, 'Laporan Sekolah'), navItem('LAPORAN', '/admin/operational-export', Download, 'Export Aktivitas'), navItem('BANTUAN & SISTEM', '/admin/notifications', Bell, 'Tugas / Notifikasi'), navItem('BANTUAN & SISTEM', '/admin/help', BookOpen, 'Panduan'), navItem('BANTUAN & SISTEM', '/admin/account-security', KeyRound, 'Keamanan Akun'), navItem('BANTUAN & SISTEM', '/admin/settings', Settings, 'Aturan Absensi'), navItem('BANTUAN & SISTEM', '/admin/audit', Database, 'Riwayat Perubahan')
@@ -257,7 +260,7 @@ const NAV_ITEMS_BY_ROLE: Record<NavKey, NavItem[]> = {
     navItem('LAPORAN', '/admin/operational-export', Download, 'Export Aktivitas'), navItem('PRIBADI', '/admin/kehadiran-saya', UserIcon, 'Kehadiran Saya'), navItem('BANTUAN', '/admin/help', BookOpen, 'Panduan Developer')
   ],
   picket: [
-    navItem('MULAI HARI INI', '/admin/picket-dashboard', LayoutDashboard, 'Tugas Piket Hari Ini'), navItem('KERJA PIKET', '/admin/picket', ListChecks, 'Catatan Piket'), navItem('KERJA PIKET', '/admin/sessions', Radar, 'Cek Sesi Kelas'), navItem('KERJA PIKET', '/admin/anomaly', Flag, 'Cek Masalah'), navItem('KERJA PIKET', '/admin/history', BookOpen, 'Riwayat Scan'), navItem('KERJA PIKET', '/admin/live-monitor', Activity, 'Aktivitas Sekarang'), navItem('LAPORAN', '/admin/operational-export', Download, 'Export Aktivitas'), navItem('PRIBADI', '/admin/izin-saya', Calendar, 'Izin Saya'), navItem('PRIBADI', '/admin/kehadiran-saya', UserIcon, 'Kehadiran Saya'), navItem('BANTUAN', '/admin/notifications', Bell, 'Tugas / Notifikasi'), navItem('BANTUAN', '/admin/help', BookOpen, 'Panduan Piket')
+    navItem('MULAI HARI INI', '/admin/picket-dashboard', LayoutDashboard, 'Tugas Piket Hari Ini'), navItem('KERJA PIKET', '/admin/picket', ListChecks, 'Catatan Piket'), navItem('KERJA PIKET', '/admin/dumas', Megaphone, 'DUMAS / Pengaduan'), navItem('KERJA PIKET', '/admin/sessions', Radar, 'Cek Sesi Kelas'), navItem('KERJA PIKET', '/admin/anomaly', Flag, 'Cek Masalah'), navItem('KERJA PIKET', '/admin/history', BookOpen, 'Riwayat Scan'), navItem('KERJA PIKET', '/admin/live-monitor', Activity, 'Aktivitas Sekarang'), navItem('LAPORAN', '/admin/operational-export', Download, 'Export Aktivitas'), navItem('PRIBADI', '/admin/izin-saya', Calendar, 'Izin Saya'), navItem('PRIBADI', '/admin/kehadiran-saya', UserIcon, 'Kehadiran Saya'), navItem('BANTUAN', '/admin/notifications', Bell, 'Tugas / Notifikasi'), navItem('BANTUAN', '/admin/help', BookOpen, 'Panduan Piket')
   ],
   guru: [navItem('MULAI MENGAJAR', '/guru/dashboard', Home, 'Ringkasan Mengajar'), navItem('MULAI MENGAJAR', '/guru/presensi', CheckSquare, 'Isi Presensi Kelas'), navItem('MULAI MENGAJAR', '/guru/koreksi', Edit3, 'Perbaiki Presensi'), navItem('LAPORAN', '/guru/rekap', FileText, 'Laporan Kelas Saya'), navItem('PRIBADI', '/guru/izin', Calendar, 'Izin / Sakit / Dinas'), navItem('PRIBADI', '/guru/kehadiran-saya', UserIcon, 'Kehadiran Saya'), navItem('BANTUAN', '/guru/notifikasi', Bell, 'Tugas / Notifikasi'), navItem('BANTUAN', '/guru/panduan', BookOpen, 'Panduan')],
   pegawai: [navItem('UTAMA', '/pegawai/dashboard', Home, 'Kehadiran Saya'), navItem('PRIBADI', '/pegawai/izin', Calendar, 'Izin / Sakit / Dinas'), navItem('BANTUAN', '/pegawai/notifikasi', Bell, 'Tugas / Notifikasi'), navItem('BANTUAN', '/pegawai/panduan', BookOpen, 'Panduan')],

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, BookOpen, Building2, Calendar, Check, CheckSquare, Clock, Copy, CreditCard, DoorOpen, Download, Eye, FileText, Flag, HelpCircle, KeyRound, ListChecks, Plus, QrCode, Radar, RefreshCw, Save, ShieldCheck, Siren, Smartphone, Users, Wifi, Zap, Activity, TrendingUp, AlertOctagon, ScanLine } from 'lucide-react';
-import { apiDownload, apiFetch, formatDateTime, go, itemsOf, metaOf, qs, readStoredUser, today } from '../../api';
+import { AlertTriangle, BookOpen, Building2, Calendar, Check, CheckSquare, Clock, Copy, CreditCard, DoorOpen, Download, Eye, FileText, Flag, HelpCircle, KeyRound, ListChecks, Megaphone, Plus, QrCode, Radar, RefreshCw, Save, ShieldCheck, Siren, Smartphone, Trash2, Users, Wifi, Zap, Activity, TrendingUp, AlertOctagon, ScanLine } from 'lucide-react';
+import { apiBlob, apiDownload, apiFetch, formatDateTime, go, itemsOf, metaOf, qs, readStoredUser, today } from '../../api';
 import { hasCapability } from '../../capabilities';
 import { BRAND } from '../../branding';
 import { riskConfirm } from '../../confirm';
@@ -308,23 +308,8 @@ export function PrincipalDashboard() {
   const gateScans = Number(d.gateTapCount ?? d.gateLogsToday ?? 0) || 0;
   const studentSummary = studentDailySummary(d);
 
-  return <div className="content dashboard-redesign"><PageHead eyebrow="KEPALA SEKOLAH" title="Ringkasan Kepala Sekolah" sub="Mode baca saja untuk memantau kehadiran, sesi, scan gerbang, dan laporan utama tanpa mengubah data." actions={<><Btn onClick={() => go('/admin/reports')}><FileText size={14} /> Buka laporan</Btn><Btn variant="primary" onClick={() => go('/admin/live-monitor')}><Activity size={14} /> Aktivitas sekarang</Btn></>} />
-    <section className="dashboard-hero admin-hero">
-      <div className="dashboard-hero-copy">
-        <div className="eyebrow">PANTAUAN READ-ONLY</div>
-        <h2>Melihat kondisi sekolah hari ini tanpa akses perubahan data.</h2>
-        <p>Gunakan angka ringkas ini untuk mengambil keputusan, lalu teruskan tindak lanjut ke Admin/TU, Operator IT, atau Guru Piket sesuai kewenangan.</p>
-        <div className="dashboard-hero-actions"><span className="chip"><ShieldCheck size={12} /> Hanya lihat data</span><span className="chip"><Eye size={12} /> Tidak ada tombol mutasi</span></div>
-      </div>
-      <div className="dashboard-hero-panel" data-tour="principal-summary">
-        <ProgressRing value={coverage} label="Cakupan presensi" sub={`${coverage}% data sudah tercatat`} />
-        <div className="hero-kpi-grid"><span><b className="tabular">{d.sessionsToday ?? 0}</b>Sesi hari ini</span><span><b className="tabular">{gateScans}</b>Scan gerbang</span><span><b className="tabular">{openFlags}</b>Masalah aktif</span></div>
-      </div>
-    </section>
-
-    <RoleTaskPanel title="Pantauan utama" tasks={[{ title: 'Kehadiran lengkap siswa', desc: 'Cek datang, pulang, kelas, dan sholat siswa.', icon: <CheckSquare size={18} />, tone: 'ok', onClick: () => go('/admin/student-completeness') }, { title: 'Sholat siswa', desc: 'Lihat ringkasan Dhuha, Dzuhur, dan Ashar.', icon: <Building2 size={18} />, onClick: () => go('/admin/prayer-attendance') }, { title: 'Kepala/Staf hadir', desc: 'Pantau scan datang-pulang staf dan guru.', icon: <Users size={18} />, onClick: () => go('/admin/staff-attendance') }, { title: 'Laporan sekolah', desc: 'Buka pratinjau laporan dan cetak pratinjau bila perlu.', icon: <FileText size={18} />, onClick: () => go('/admin/reports') }]} />
-
-    {dashboard.loading ? <LoadingState /> : dashboard.error ? <ErrorState error={dashboard.error} onRetry={dashboard.refresh} /> : <><div className="grid g-4">
+  return <div className="content dashboard-redesign"><PageHead eyebrow="KEPALA SEKOLAH · READ-ONLY" title="Ringkasan Kepala Sekolah" sub="Pantau kehadiran, sesi, scan gerbang, dan laporan utama tanpa mengubah data." actions={<><Btn onClick={() => go('/admin/reports')}><FileText size={14} /> Buka laporan</Btn><Btn variant="primary" onClick={() => go('/admin/live-monitor')}><Activity size={14} /> Aktivitas sekarang</Btn></>} />
+    {dashboard.loading ? <LoadingState /> : dashboard.error ? <ErrorState error={dashboard.error} onRetry={dashboard.refresh} /> : <><div className="grid g-4" data-tour="principal-summary">
       <StatCardPremium icon={<Users size={20} />} label="Kepala/Staf Hadir" value={d.staffPresentToday ?? 0} sub="Scan datang hari ini" onClick={() => go('/admin/staff-attendance')} />
       <StatCardPremium icon={<CheckSquare size={20} />} label="Siswa hadir lengkap" value={studentSummary.completeCount ?? d.studentCompleteCount ?? 0} sub="Gerbang, kelas, dan sholat lengkap" tone="ok" onClick={() => go('/admin/student-completeness')} />
       <StatCardPremium icon={<AlertTriangle size={20} />} label="Belum scan pulang" value={studentSummary.missingDepartureCount ?? d.studentMissingDepartureCount ?? 0} sub="Perlu tindak lanjut petugas" tone="warn" onClick={() => go('/admin/student-completeness')} />
@@ -332,6 +317,8 @@ export function PrincipalDashboard() {
       <StatCardPremium icon={<Building2 size={20} />} label="Sholat Dhuha/Dzuhur" value={`${d.prayerDhuhaToday ?? 0}/${d.prayerDzuhurToday ?? 0}`} sub="Siswa sudah scan" onClick={() => go('/admin/prayer-attendance')} />
       <StatCardPremium icon={<ScanLine size={20} />} label="Scan Gerbang" value={gateScans} sub="Catatan masuk/pulang" />
     </div><div className="grid g-3 chart-summary"><Card title="Cakupan presensi" sub="Ringkasan kelengkapan hari ini."><ProgressRing value={coverage} label="Presensi tercatat" sub={`${coverage}% dari data yang masuk`} /></Card><Card title="Status sesi hari ini" sub="Selesai, berjalan, dan terjadwal."><StackedBar segments={[{ label: 'Selesai', value: closed, tone: 'ok' }, { label: 'Berjalan', value: open, tone: 'info' }, { label: 'Terjadwal', value: scheduled, tone: 'warn' }]} total={Math.max(1, Number(d.sessionsToday ?? 0) || closed + open + scheduled)} /></Card><Card title="Kondisi cepat" sub="Masalah dan scan gerbang hari ini."><HorizontalBarList data={[{ label: 'Masalah aktif', value: openFlags }, { label: 'Scan gerbang', value: gateScans }]} labelKeys={['label']} valueKeys={['value']} /></Card></div></>}
+
+    <RoleTaskPanel title="Pantauan utama" tasks={[{ title: 'Kehadiran lengkap siswa', desc: 'Cek datang, pulang, kelas, dan sholat siswa.', icon: <CheckSquare size={18} />, tone: 'ok', onClick: () => go('/admin/student-completeness') }, { title: 'Sholat siswa', desc: 'Lihat ringkasan Dhuha, Dzuhur, dan Ashar.', icon: <Building2 size={18} />, onClick: () => go('/admin/prayer-attendance') }, { title: 'Kepala/Staf hadir', desc: 'Pantau scan datang-pulang staf dan guru.', icon: <Users size={18} />, onClick: () => go('/admin/staff-attendance') }, { title: 'Laporan sekolah', desc: 'Buka pratinjau laporan dan cetak pratinjau bila perlu.', icon: <FileText size={18} />, onClick: () => go('/admin/reports') }]} />
 
     <div className="grid g-3" style={{ marginTop: 18 }}><Card title="Aktivitas terbaru" sub="Aktivitas gerbang dan sesi" actions={<Btn size="sm" onClick={() => go('/admin/live-monitor')}>Lihat lengkap</Btn>}><DashboardMiniList state={live} type="activity" /></Card></div>
     {trend.loading ? <LoadingState label="Memuat tren…" /> : trend.error ? <ErrorState error={trend.error} onRetry={trend.refresh} /> : <Card title="Tren 7 hari" sub="Cakupan presensi per hari"><TrendChart data={trend.data} /></Card>}
@@ -509,7 +496,7 @@ export function AnomalyPage({ notify }) {
   const [type, setType] = useState('');
   const [selected, setSelected] = useState(null);
   const state = useRemote(() => apiFetch(`/reconciliation/flags${qs({ status, type, page: 1, limit: 100 })}`), [status, type]);
-  return <div className="content"><PageHead eyebrow="CEK MASALAH" title="Masalah yang Perlu Dicek" sub="Daftar data yang belum cocok. Petugas cukup buka, cek, lalu tulis alasan penyelesaian." actions={<><SelectInput value={status} onChange={(e) => setStatus(e.target.value)}><option value="OPEN">Belum selesai</option><option value="RESOLVED">Selesai</option><option value="">SEMUA</option></SelectInput><SelectInput value={type} onChange={(e) => setType(e.target.value)}><option value="">Semua tipe</option><option value="BOLOS_KELAS">Diduga bolos kelas</option><option value="LUPA_TAP_GERBANG">Lupa tap gerbang</option><option value="TIDAK_MENGAJAR">Guru belum mengajar</option><option value="ANOMALI_BUKA_TANPA_GERBANG">Buka sesi tanpa data gerbang</option><option value="ALPA">Alpa</option><option value="BELUM_SCAN_ASHAR">Belum scan Ashar</option></SelectInput></>} /><Card><AsyncTable state={state} columns={[{ header: 'Tanda masalah', render: (r) => <StatusPill status={r.type} /> }, { header: 'Subjek', render: (r) => r.user?.fullName || r.userId }, { header: 'Sesi', render: (r) => r.session?.schoolClass?.code || r.sessionId || '—' }, { header: 'Alur', render: (r) => <StatusPill status={r.reviewStatus || r.status} /> }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }, { header: 'Dibuat', render: (r) => formatDateTime(r.createdAt) }]} onRow={(row) => <Btn size="sm" onClick={() => setSelected(row)}><Check size={13} /> Tindak</Btn>} /></Card>{selected && <ResolveFlagModal flag={selected} onClose={() => setSelected(null)} onDone={() => { setSelected(null); state.refresh(); notify('Tanda masalah berhasil diproses.'); }} />}</div>;
+  return <div className="content"><PageHead eyebrow="CEK MASALAH" title="Masalah yang Perlu Dicek" sub="Daftar data yang belum cocok. Petugas cukup buka, cek, lalu tulis alasan penyelesaian." actions={<><SelectInput aria-label="Filter status masalah" value={status} onChange={(e) => setStatus(e.target.value)}><option value="OPEN">Belum selesai</option><option value="RESOLVED">Selesai</option><option value="">SEMUA</option></SelectInput><SelectInput aria-label="Filter tipe masalah" value={type} onChange={(e) => setType(e.target.value)}><option value="">Semua tipe</option><option value="BOLOS_KELAS">Diduga bolos kelas</option><option value="LUPA_TAP_GERBANG">Lupa tap gerbang</option><option value="TIDAK_MENGAJAR">Guru belum mengajar</option><option value="ANOMALI_BUKA_TANPA_GERBANG">Buka sesi tanpa data gerbang</option><option value="ALPA">Alpa</option><option value="BELUM_SCAN_ASHAR">Belum scan Ashar</option></SelectInput></>} /><Card><AsyncTable state={state} columns={[{ header: 'Tanda masalah', render: (r) => <StatusPill status={r.type} /> }, { header: 'Subjek', render: (r) => r.user?.fullName || r.userId }, { header: 'Sesi', render: (r) => r.session?.schoolClass?.code || r.sessionId || '—' }, { header: 'Alur', render: (r) => <StatusPill status={r.reviewStatus || r.status} /> }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }, { header: 'Dibuat', render: (r) => formatDateTime(r.createdAt) }]} onRow={(row) => <Btn size="sm" onClick={() => setSelected(row)}><Check size={13} /> Tindak</Btn>} /></Card>{selected && <ResolveFlagModal flag={selected} onClose={() => setSelected(null)} onDone={() => { setSelected(null); state.refresh(); notify('Tanda masalah berhasil diproses.'); }} />}</div>;
 }
 
 function ResolveFlagModal({ flag, onClose, onDone }) {
@@ -1453,7 +1440,7 @@ export function SchedulePage({ notify }) {
 }
 export function DevicesPage({ notify }) {
   const [tab, setTab] = useState('android');
-  const options = [['android', 'Aktivasi 4 HP Reader'], ['qr', 'Cetak Kartu'], ['apk', 'APK Update Center'], ['version', 'Versi Manual'], ['cards', 'Kartu RFID'], ['scan', 'Input Manual Cadangan']];
+  const options = [['android', 'Aktivasi 3 HP Reader'], ['qr', 'Cetak Kartu'], ['apk', 'APK Update Center'], ['version', 'Versi Manual'], ['cards', 'Kartu RFID'], ['scan', 'Input Manual Cadangan']];
   const pageCopy = tab === 'qr'
     ? { title: 'Cetak Kartu SIAB2', sub: 'Pilih kelas, sistem melengkapi QR resmi, lalu cetak kartu siap pakai.' }
     : { title: 'Aktivasi 3 HP Reader', sub: 'Fokus ke 3 reader produksi resmi; alat lama disembunyikan agar operator tidak salah pilih.' };
@@ -2208,7 +2195,7 @@ export function AuditPage() {
   const [page, setPage] = useState(1);
   const [module, setModule] = useState('');
   const audit = useRemote(() => apiFetch(`/audit${qs({ page, limit: 50, module })}`), [page, module]);
-  return <div className="content"><PageHead eyebrow="RIWAYAT PERUBAHAN" title="Riwayat Perubahan" sub="Catatan resmi sistem: siapa mengubah apa, kapan, dan alasannya." actions={<><SelectInput value={module} onChange={(e) => setModule(e.target.value)}><option value="">Semua modul</option><option value="attendance">Presensi</option><option value="identity">Pengguna</option><option value="academic">Akademik</option><option value="scheduling">Jadwal</option><option value="device">Perangkat</option><option value="access">Akses lokasi</option><option value="picket">Catatan piket</option></SelectInput><Btn onClick={audit.refresh}><RefreshCw size={14} /> Muat ulang</Btn></>} /><Card><AsyncTable state={audit} empty={{ title: 'Belum ada riwayat perubahan', sub: 'Setelah admin mengubah data, catatan akan muncul di sini.' }} columns={[{ header: 'Waktu', render: (r) => formatDateTime(r.createdAt) }, { header: 'Aksi', key: 'action' }, { header: 'Modul', key: 'module' }, { header: 'Pelaku', render: (r) => r.actor?.fullName || r.actorId || 'sistem' }, { header: 'Data', render: (r) => `${r.resource}:${r.resourceId}` }, { header: 'Alasan', render: (r) => r.reason || r.after?.reason || '—' }]} /><Pagination meta={metaOf(audit.data)} onPage={setPage} /></Card></div>;
+  return <div className="content"><PageHead eyebrow="RIWAYAT PERUBAHAN" title="Riwayat Perubahan" sub="Catatan resmi sistem: siapa mengubah apa, kapan, dan alasannya." actions={<><SelectInput aria-label="Filter modul riwayat" value={module} onChange={(e) => setModule(e.target.value)}><option value="">Semua modul</option><option value="attendance">Presensi</option><option value="identity">Pengguna</option><option value="academic">Akademik</option><option value="scheduling">Jadwal</option><option value="device">Perangkat</option><option value="access">Akses lokasi</option><option value="picket">Catatan piket</option><option value="dumas">DUMAS / Pengaduan</option></SelectInput><Btn onClick={audit.refresh}><RefreshCw size={14} /> Muat ulang</Btn></>} /><Card><AsyncTable state={audit} empty={{ title: 'Belum ada riwayat perubahan', sub: 'Setelah admin mengubah data, catatan akan muncul di sini.' }} columns={[{ header: 'Waktu', render: (r) => formatDateTime(r.createdAt) }, { header: 'Aksi', key: 'action' }, { header: 'Modul', key: 'module' }, { header: 'Pelaku', render: (r) => r.actor?.fullName || r.actorId || 'sistem' }, { header: 'Data', render: (r) => `${r.resource}:${r.resourceId}` }, { header: 'Alasan', render: (r) => r.reason || r.after?.reason || '—' }]} /><Pagination meta={metaOf(audit.data)} onPage={setPage} /></Card></div>;
 }
 
 const PICKET_EMPTY_FORM = { id: '', title: '', body: '', category: 'UMUM', severity: 'INFO' };
@@ -2347,6 +2334,7 @@ export function PicketBookPage({ notify }) {
         sub="Catat kejadian penting. Bisa dikaitkan ke siswa lewat pencarian nama/NKD agar riwayat rapi."
         actions={(
           <>
+            <Btn onClick={() => go('/admin/dumas')}><Megaphone size={14} /> DUMAS / Pengaduan</Btn>
             <label className="input compact">
               <input aria-label="Tanggal catatan piket" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
             </label>
@@ -2495,6 +2483,327 @@ export function PicketBookPage({ notify }) {
   );
 }
 
+const DUMAS_EMPTY_FORM = { id: '', title: '', body: '', reporterName: '', reporterPhone: '', category: 'LAINNYA', status: 'BARU', followUpNote: '' };
+const DUMAS_CATEGORY_LABEL = { PELAYANAN: 'Pelayanan', FASILITAS: 'Fasilitas', DISIPLIN: 'Disiplin', KEAMANAN: 'Keamanan', LAINNYA: 'Lainnya' };
+const DUMAS_STATUS_LABEL = { BARU: 'Baru', DIPROSES: 'Diproses', SELESAI: 'Selesai' };
+
+export function DumasPage({ notify }) {
+  const [date, setDate] = useState(today());
+  const [category, setCategory] = useState('');
+  const [status, setStatus] = useState('');
+  const complaints = useRemote(() => apiFetch(`/dumas-complaints${qs({ date, category, status, active: true, page: 1, limit: 100 })}`), [date, category, status]);
+  const [form, set, reset, setForm] = useForm({ ...DUMAS_EMPTY_FORM });
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [studentQuery, setStudentQuery] = useState('');
+  const [studentHits, setStudentHits] = useState([]);
+  const [studentSearchLoading, setStudentSearchLoading] = useState(false);
+  const [studentSearchError, setStudentSearchError] = useState('');
+  const [pdfFile, setPdfFile] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [preview, setPreview] = useState(null);
+  const searchSeq = useRef(0);
+
+  useEffect(() => {
+    const q = studentQuery.trim();
+    if (selectedStudent || q.length < 2) {
+      setStudentHits([]);
+      setStudentSearchLoading(false);
+      setStudentSearchError('');
+      return undefined;
+    }
+    const seq = ++searchSeq.current;
+    setStudentSearchLoading(true);
+    setStudentSearchError('');
+    const timer = setTimeout(() => {
+      apiFetch(`/picket-notes/students/search${qs({ q })}`)
+        .then((data) => {
+          if (seq !== searchSeq.current) return;
+          setStudentHits(itemsOf(data));
+          setStudentSearchLoading(false);
+        })
+        .catch((error) => {
+          if (seq !== searchSeq.current) return;
+          setStudentHits([]);
+          setStudentSearchLoading(false);
+          setStudentSearchError(error.message || String(error));
+        });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [studentQuery, selectedStudent]);
+
+  useEffect(() => () => {
+    if (preview?.url) URL.revokeObjectURL(preview.url);
+  }, [preview]);
+
+  function clearForm() {
+    reset({ ...DUMAS_EMPTY_FORM });
+    setSelectedStudent(null);
+    setStudentQuery('');
+    setStudentHits([]);
+    setStudentSearchError('');
+    setPdfFile(null);
+    setFormError('');
+  }
+
+  function startEdit(row) {
+    setFormError('');
+    setForm({
+      id: row.id,
+      title: row.title,
+      body: row.body,
+      reporterName: row.reporterName || '',
+      reporterPhone: row.reporterPhone || '',
+      category: row.category || 'LAINNYA',
+      status: row.status || 'BARU',
+      followUpNote: row.followUpNote || ''
+    });
+    setPdfFile(null);
+    if (row.student || row.studentId) {
+      setSelectedStudent(row.student || { id: row.studentId, fullName: row.student?.fullName || 'Siswa' });
+    } else {
+      setSelectedStudent(null);
+    }
+    setStudentQuery('');
+    setStudentHits([]);
+  }
+
+  async function add(e) {
+    e.preventDefault();
+    if (!form.reporterName.trim()) {
+      setFormError('Nama pelapor wajib diisi.');
+      return;
+    }
+    if (!form.title.trim()) {
+      setFormError('Judul pengaduan wajib diisi.');
+      return;
+    }
+    if (!form.body.trim()) {
+      setFormError('Kronologi pengaduan wajib diisi.');
+      return;
+    }
+    if (form.status === 'SELESAI' && form.followUpNote.trim().length < 4) {
+      const msg = 'Catatan tindak lanjut wajib diisi saat pengaduan diselesaikan.';
+      setFormError(msg);
+      notify(msg, 'bad');
+      return;
+    }
+    setFormError('');
+    setSaving(true);
+    try {
+      const payload = {
+        date: new Date(date).toISOString(),
+        title: form.title,
+        body: form.body,
+        reporterName: form.reporterName,
+        reporterPhone: form.reporterPhone || undefined,
+        category: form.category,
+        studentId: selectedStudent?.id || null
+      };
+      let saved;
+      if (form.id) {
+        saved = await apiFetch(`/dumas-complaints/${form.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ...payload, status: form.status, followUpNote: form.followUpNote || undefined })
+        });
+      } else {
+        saved = await apiFetch('/dumas-complaints', { method: 'POST', body: JSON.stringify(payload) });
+      }
+      if (pdfFile) {
+        const data = new FormData();
+        data.append('file', pdfFile);
+        await apiFetch(`/dumas-complaints/${saved.id}/pdf`, { method: 'POST', body: data });
+      }
+      clearForm();
+      complaints.refresh();
+      notify('Pengaduan DUMAS tersimpan.');
+    } catch (error) {
+      notify(error.message || String(error), 'bad');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function remove(row) {
+    if (!await riskConfirm('Nonaktifkan pengaduan DUMAS ini?')) return;
+    await apiFetch(`/dumas-complaints/${row.id}`, { method: 'DELETE', body: JSON.stringify({ reason: 'Pengaduan DUMAS dinonaktifkan dari UI.' }) });
+    complaints.refresh();
+    notify('Pengaduan DUMAS dinonaktifkan.');
+  }
+
+  async function viewPdf(row) {
+    try {
+      const opened = await apiBlob(`/dumas-complaints/${row.id}/pdf`, row.pdfOriginalName || 'pengaduan.pdf');
+      setPreview({ id: row.id, title: row.title, filename: opened.filename, url: opened.url });
+    } catch (error) {
+      notify(error.message || 'Gagal membuka PDF.', 'bad');
+    }
+  }
+
+  async function downloadPdf(row) {
+    try {
+      await apiDownload(`/dumas-complaints/${row.id}/pdf`, row.pdfOriginalName || 'pengaduan.pdf');
+    } catch (error) {
+      notify(error.message || 'Gagal mengunduh PDF.', 'bad');
+    }
+  }
+
+  return (
+    <div className="content">
+      <PageHead
+        eyebrow="DUMAS"
+        title="DUMAS / Pengaduan"
+        sub="Catat pengaduan masyarakat yang diterima petugas piket. Unggah PDF bukti, simpan, lalu buka kembali berkasnya dari daftar."
+        actions={(
+          <>
+            <Btn onClick={() => go('/admin/picket')}><ListChecks size={14} /> Catatan Piket</Btn>
+            <label className="input compact">
+              <input aria-label="Tanggal pengaduan DUMAS" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </label>
+            <SelectInput aria-label="Filter jenis pengaduan" value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">Semua jenis</option>
+              {Object.entries(DUMAS_CATEGORY_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </SelectInput>
+            <SelectInput aria-label="Filter status pengaduan" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">Semua status</option>
+              {Object.entries(DUMAS_STATUS_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </SelectInput>
+          </>
+        )}
+      />
+      <div className="master-data-layout">
+        <div className="master-data-form-panel">
+          <Card title={form.id ? 'Edit Pengaduan' : 'Catat Pengaduan'} sub="Isi data pelapor. PDF opsional, maksimal 8 MB.">
+            <form onSubmit={add} noValidate className="form-grid">
+              <Field label="Nama pelapor">
+                <TextInput value={form.reporterName} placeholder="Nama warga / wali yang mengadu" aria-label="Nama pelapor" onChange={(e) => { set('reporterName', e.target.value); setFormError(''); }} required />
+              </Field>
+              <Field label="Telepon (opsional)">
+                <TextInput value={form.reporterPhone} placeholder="08…" aria-label="Telepon pelapor" onChange={(e) => set('reporterPhone', e.target.value)} />
+              </Field>
+              <Field label="Siswa terkait (opsional)">
+                {selectedStudent ? (
+                  <div className="row" style={{ alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <span className="row" style={{ alignItems: 'center', gap: 8 }}>
+                      <Avatar name={selectedStudent.fullName || 'Siswa'} size="sm" />
+                      <span>
+                        <b>{selectedStudent.fullName}</b>
+                        <div className="muted" style={{ fontSize: 12 }}>
+                          {[selectedStudent.classCode, selectedStudent.nkd ? `NKD ${selectedStudent.nkd}` : null].filter(Boolean).join(' · ') || 'Siswa terpilih'}
+                        </div>
+                      </span>
+                    </span>
+                    <Btn type="button" size="sm" variant="ghost" onClick={() => setSelectedStudent(null)}>Lepas</Btn>
+                  </div>
+                ) : (
+                  <div style={{ position: 'relative' }}>
+                    <TextInput
+                      value={studentQuery}
+                      placeholder="Cari nama, NKD, atau NIS siswa…"
+                      aria-label="Cari siswa untuk pengaduan DUMAS"
+                      onChange={(e) => setStudentQuery(e.target.value)}
+                      autoComplete="off"
+                    />
+                    {(studentSearchLoading || studentSearchError || studentHits.length > 0 || studentQuery.trim().length >= 2) && (
+                      <div className="search-results picket-student-search-results" role="listbox" aria-label="Hasil pencarian siswa">
+                        {studentSearchLoading && <div className="muted picket-student-search-status">Mencari siswa…</div>}
+                        {!studentSearchLoading && studentSearchError && <div className="muted picket-student-search-status is-error">{studentSearchError}</div>}
+                        {!studentSearchLoading && !studentSearchError && studentHits.length === 0 && studentQuery.trim().length >= 2 && (
+                          <div className="muted picket-student-search-status">Tidak ada siswa cocok.</div>
+                        )}
+                        {!studentSearchLoading && studentHits.map((student) => (
+                          <button key={student.id} type="button" role="option" onClick={() => { setSelectedStudent(student); setStudentQuery(''); setStudentHits([]); }}>
+                            <Avatar name={student.fullName} size="sm" />
+                            <span className="picket-student-search-copy">
+                              <b>{student.fullName}</b>
+                              <small>{[student.classCode, student.nkd ? `NKD ${student.nkd}` : null, student.nis ? `NIS ${student.nis}` : null].filter(Boolean).join(' · ') || student.username}</small>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </Field>
+              <Field label="Judul pengaduan">
+                <TextInput value={form.title} placeholder="Ringkas isi aduan" aria-label="Judul pengaduan" onChange={(e) => { set('title', e.target.value); setFormError(''); }} required />
+              </Field>
+              <Field label="Jenis">
+                <SelectInput aria-label="Jenis pengaduan" value={form.category} onChange={(e) => set('category', e.target.value)}>
+                  {Object.entries(DUMAS_CATEGORY_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </SelectInput>
+              </Field>
+              {form.id && (
+                <Field label="Status">
+                  <SelectInput aria-label="Status pengaduan" value={form.status} onChange={(e) => set('status', e.target.value)}>
+                    {Object.entries(DUMAS_STATUS_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </SelectInput>
+                </Field>
+              )}
+              <Field label="Kronologi">
+                <TextInput type="textarea" rows={5} value={form.body} placeholder="Tuliskan kronologi singkat…" aria-label="Kronologi pengaduan" onChange={(e) => { set('body', e.target.value); setFormError(''); }} required />
+              </Field>
+              {form.id && (
+                <Field label="Catatan tindak lanjut">
+                  <TextInput type="textarea" rows={3} value={form.followUpNote} placeholder="Wajib diisi saat status Selesai" aria-label="Catatan tindak lanjut" onChange={(e) => { set('followUpNote', e.target.value); setFormError(''); }} />
+                </Field>
+              )}
+              <Field label="Berkas PDF">
+                <input
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  aria-label="Unggah PDF pengaduan"
+                  onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                />
+                <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+                  {pdfFile ? `Akan diunggah: ${pdfFile.name}` : 'PDF opsional. Hanya berkas PDF, maksimal 8 MB.'}
+                </div>
+              </Field>
+              {formError && <div className="inline-error" role="alert"><AlertTriangle size={14} aria-hidden="true" /> {formError}</div>}
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+                <Btn variant="primary" loading={saving} disabled={saving}><Save size={14} /> Simpan</Btn>
+                {form.id && <Btn type="button" variant="ghost" onClick={clearForm}>Batal edit</Btn>}
+              </div>
+            </form>
+          </Card>
+        </div>
+        <div className="master-data-list-panel">
+          <Card title="Pengaduan Hari Ini" sub="Aduan aktif pada tanggal filter di kiri atas.">
+            <div className="master-data-table-region">
+              <AsyncTable
+                state={complaints}
+                empty={{ title: 'Belum ada pengaduan di tanggal ini', sub: 'Isi formulir di kiri untuk mencatat DUMAS, atau ubah filter tanggal/jenis.' }}
+                columns={[
+                  { header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.createdAt || r.updatedAt || r.date)}</span> },
+                  { header: 'Pelapor', render: (r) => r.reporterName || '—' },
+                  { header: 'Judul', key: 'title' },
+                  { header: 'Jenis', render: (r) => DUMAS_CATEGORY_LABEL[r.category] || r.category },
+                  { header: 'Status', render: (r) => <StatusPill status={r.status} /> },
+                  { header: 'PDF', render: (r) => r.hasPdf ? (r.pdfOriginalName || 'Ada') : <span className="muted">—</span> },
+                  { header: 'Petugas', render: (r) => r.createdBy?.fullName || '—' }
+                ]}
+                onRow={(r) => (
+                  <div className="row">
+                    {r.hasPdf && <Btn size="sm" onClick={() => viewPdf(r)}>Lihat PDF</Btn>}
+                    {r.hasPdf && <Btn size="sm" variant="ghost" onClick={() => downloadPdf(r)}>Unduh</Btn>}
+                    <Btn size="sm" onClick={() => startEdit(r)}>Edit</Btn>
+                    <Btn size="sm" variant="danger dumas-delete-btn" onClick={() => remove(r)}><Trash2 size={14} aria-hidden="true" /> Hapus</Btn>
+                  </div>
+                )}
+              />
+            </div>
+          </Card>
+          {preview && (
+            <Card title={`Pratinjau PDF: ${preview.title}`} sub={preview.filename} actions={<Btn size="sm" variant="ghost" onClick={() => setPreview(null)}>Tutup</Btn>}>
+              <iframe title={`Pratinjau PDF ${preview.filename}`} src={preview.url} style={{ width: '100%', minHeight: 480, border: 0, background: '#111' }} />
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function resolveLiveMonitorStatus(row) {
   const explicit = String(row?.status || row?.attendanceStatus || '').toUpperCase();
   if (explicit === 'TELAT' || explicit === 'LATE') return 'TELAT';
@@ -2603,6 +2912,7 @@ export function PicketDashboardPage() {
   const dashboard = useRemote(() => apiFetch('/reports/dashboard'), []);
   const flags = useRemote(() => apiFetch('/reconciliation/flags?status=OPEN&page=1&limit=20'), []);
   const notes = useRemote(() => apiFetch(`/picket-notes${qs({ date: today(), active: true, page: 1, limit: 20 })}`), []);
+  const dumas = useRemote(() => apiFetch(`/dumas-complaints${qs({ status: 'BARU', active: true, page: 1, limit: 1 })}`), []);
   const sessions = useRemote(() => apiFetch(`/attendance/class-sessions${qs({ date: today(), page: 1, limit: 100 })}`), []);
   const rows = itemsOf(sessions.data);
   const presenceOf = (s) => s.teacherPresence?.find?.((item) => item.teacherId === s.teacher?.id || item.teacherId === s.teacherId) || null;
@@ -2610,7 +2920,7 @@ export function PicketDashboardPage() {
   const teaching = rows.filter((s) => s.status === 'OPEN' && presenceOf(s)?.checkInAt && !presenceOf(s)?.checkOutAt).length;
   const notCheckedOut = rows.filter((s) => s.status === 'OPEN' && presenceOf(s)?.checkInAt && !presenceOf(s)?.checkOutAt && new Date(s.endsAt).getTime() <= Date.now()).length;
   const missed = rows.filter((s) => s.status === 'MISSED').length;
-  return <div className="content"><PageHead eyebrow="GURU PIKET" title="Tugas Piket Hari Ini" sub="Cek guru/siswa yang perlu dibantu, catat kejadian, dan tindak masalah." actions={<><Btn onClick={() => go('/admin/picket')}><ListChecks size={14} /> Catatan Piket</Btn><Btn variant="primary" onClick={() => go('/admin/anomaly')}><Flag size={14} /> Cek Masalah</Btn></>} /><RoleTaskPanel tasks={[{ title: 'Catat kejadian', desc: 'Tulis kejadian penting di buku piket.', icon: <ListChecks size={18} />, onClick: () => go('/admin/picket') }, { title: 'Cek masalah', desc: 'Lihat masalah yang perlu dibantu.', icon: <Flag size={18} />, tone: 'warn', onClick: () => go('/admin/anomaly') }, { title: 'Cek sesi kelas', desc: 'Pantau kelas yang sedang berjalan.', icon: <Radar size={18} />, onClick: () => go('/admin/sessions') }]} /><div className="grid g-4"><StatCardPremium icon={<Clock size={18} />} label="Belum Absen Masuk" value={notCheckedIn} sub="Sesi belum dimulai" tone="warn" /><StatCardPremium icon={<Activity size={18} />} label="Sedang Mengajar" value={teaching} sub="Guru sudah absen masuk" tone="ok" /><StatCardPremium icon={<DoorOpen size={18} />} label="Belum Absen Keluar" value={notCheckedOut} sub="Jam selesai sudah lewat" tone="bad" /><StatCardPremium icon={<AlertOctagon size={18} />} label="Masalah Aktif" value={dashboard.data?.openFlags ?? itemsOf(flags.data).length} sub="Perlu verifikasi" tone="bad" /></div><div className="grid g-3" style={{ marginTop: 18 }}><Card title="Sesi butuh perhatian"><DataTable rows={rows.filter((s) => ['SCHEDULED', 'OPEN', 'MISSED'].includes(s.status)).slice(0, 12)} columns={[{ header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.startsAt)}</span> }, { header: 'Kelas', render: (r) => r.schoolClass?.code }, { header: 'Guru', render: (r) => r.teacher?.fullName }, { header: 'Masuk', render: (r) => <span className="tabular">{presenceOf(r)?.checkInAt ? formatDateTime(presenceOf(r).checkInAt) : 'Belum'}</span> }, { header: 'Keluar', render: (r) => <span className="tabular">{presenceOf(r)?.checkOutAt ? formatDateTime(presenceOf(r).checkOutAt) : 'Belum'}</span> }, { header: 'Status', render: (r) => <StatusPill status={r.status} /> }]} /></Card><Card title="Masalah terbuka"><AsyncTable state={flags} columns={[{ header: 'Jenis', render: (r) => <StatusPill status={r.type} /> }, { header: 'Nama', render: (r) => r.user?.fullName || '—' }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }]} /></Card><Card title="Catatan piket hari ini"><AsyncTable state={notes} columns={[{ header: 'Judul', key: 'title' }, { header: 'Tingkat', render: (r) => <StatusPill status={r.severity} /> }, { header: 'Petugas', render: (r) => r.createdBy?.fullName || '—' }]} /></Card></div></div>;
+  return <div className="content"><PageHead eyebrow="GURU PIKET" title="Tugas Piket Hari Ini" sub="Cek guru/siswa yang perlu dibantu, catat kejadian, dan tindak masalah." actions={<><Btn onClick={() => go('/admin/picket')}><ListChecks size={14} /> Catatan Piket</Btn><Btn onClick={() => go('/admin/dumas')}><Megaphone size={14} /> DUMAS / Pengaduan</Btn><Btn variant="primary" onClick={() => go('/admin/anomaly')}><Flag size={14} /> Cek Masalah</Btn></>} /><RoleTaskPanel tasks={[{ title: 'Catat kejadian', desc: 'Tulis kejadian penting di buku piket.', icon: <ListChecks size={18} />, onClick: () => go('/admin/picket') }, { title: 'DUMAS / Pengaduan', desc: `${metaOf(dumas.data)?.total ?? 0} aduan baru. Catat pengaduan dan unggah PDF.`, icon: <Megaphone size={18} />, tone: (metaOf(dumas.data)?.total ?? 0) ? 'warn' : 'ok', onClick: () => go('/admin/dumas') }, { title: 'Cek masalah', desc: 'Lihat masalah yang perlu dibantu.', icon: <Flag size={18} />, tone: 'warn', onClick: () => go('/admin/anomaly') }, { title: 'Cek sesi kelas', desc: 'Pantau kelas yang sedang berjalan.', icon: <Radar size={18} />, onClick: () => go('/admin/sessions') }]} /><div className="grid g-4"><StatCardPremium icon={<Clock size={18} />} label="Belum Absen Masuk" value={notCheckedIn} sub="Sesi belum dimulai" tone="warn" /><StatCardPremium icon={<Activity size={18} />} label="Sedang Mengajar" value={teaching} sub="Guru sudah absen masuk" tone="ok" /><StatCardPremium icon={<DoorOpen size={18} />} label="Belum Absen Keluar" value={notCheckedOut} sub="Jam selesai sudah lewat" tone="bad" /><StatCardPremium icon={<AlertOctagon size={18} />} label="Masalah Aktif" value={dashboard.data?.openFlags ?? itemsOf(flags.data).length} sub="Perlu verifikasi" tone="bad" /></div><div className="grid g-3" style={{ marginTop: 18 }}><Card title="Sesi butuh perhatian"><DataTable rows={rows.filter((s) => ['SCHEDULED', 'OPEN', 'MISSED'].includes(s.status)).slice(0, 12)} columns={[{ header: 'Waktu', render: (r) => <span className="tabular">{formatDateTime(r.startsAt)}</span> }, { header: 'Kelas', render: (r) => r.schoolClass?.code }, { header: 'Guru', render: (r) => r.teacher?.fullName }, { header: 'Masuk', render: (r) => <span className="tabular">{presenceOf(r)?.checkInAt ? formatDateTime(presenceOf(r).checkInAt) : 'Belum'}</span> }, { header: 'Keluar', render: (r) => <span className="tabular">{presenceOf(r)?.checkOutAt ? formatDateTime(presenceOf(r).checkOutAt) : 'Belum'}</span> }, { header: 'Status', render: (r) => <StatusPill status={r.status} /> }]} /></Card><Card title="Masalah terbuka"><AsyncTable state={flags} columns={[{ header: 'Jenis', render: (r) => <StatusPill status={r.type} /> }, { header: 'Nama', render: (r) => r.user?.fullName || '—' }, { header: 'Prioritas', render: (r) => <StatusPill status={r.priority || 'NORMAL'} /> }]} /></Card><Card title="Catatan piket hari ini"><AsyncTable state={notes} columns={[{ header: 'Judul', key: 'title' }, { header: 'Tingkat', render: (r) => <StatusPill status={r.severity} /> }, { header: 'Petugas', render: (r) => r.createdBy?.fullName || '—' }]} /></Card></div></div>;
 }
 
 
@@ -2796,9 +3106,10 @@ export function HelpPage({ role = 'ADMIN_TU' }) {
       tasks: [
         { title: 'Tugas piket hari ini', desc: 'Lihat sesi dan masalah.', icon: <ListChecks size={18} />, onClick: () => go('/admin/picket-dashboard') },
         { title: 'Catatan piket', desc: 'Tulis kejadian penting.', icon: <BookOpen size={18} />, onClick: () => go('/admin/picket') },
+        { title: 'DUMAS / Pengaduan', desc: 'Catat pengaduan dan unggah PDF.', icon: <Megaphone size={18} />, onClick: () => go('/admin/dumas') },
         { title: 'Cek masalah', desc: 'Tindak masalah terbuka.', icon: <Flag size={18} />, onClick: () => go('/admin/anomaly') }
       ],
-      steps: ['Buka Tugas Piket Hari Ini.', 'Catat kejadian di Catatan Piket.', 'Bantu tindak Masalah yang Perlu Dicek.']
+      steps: ['Buka Tugas Piket Hari Ini.', 'Catat kejadian di Catatan Piket.', 'Catat pengaduan DUMAS bila ada, unggah PDF, lalu buka kembali berkasnya.', 'Bantu tindak Masalah yang Perlu Dicek.']
     },
     GURU_MAPEL: {
       title: 'Panduan Guru',

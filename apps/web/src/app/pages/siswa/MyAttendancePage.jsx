@@ -250,6 +250,34 @@ export function MyAttendancePage({ title = 'Kehadiran Saya', student = false, em
     finally { setExporting(false); }
   };
 
+  const filterActions = (
+    <>
+      <Field label="Rentang">
+        <SelectInput value={days} onChange={(e) => setDays(e.target.value)}>
+          <option value="14">14 hari</option>
+          <option value="30">30 hari</option>
+          <option value="60">60 hari</option>
+        </SelectInput>
+      </Field>
+      <Field label="Format export">
+        <SelectInput value={format} onChange={(e) => setFormat(e.target.value)}>
+          <option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option><option value="docx">DOCX</option>
+        </SelectInput>
+      </Field>
+      <Btn onClick={exportMine} disabled={exporting}>{exporting ? 'Menyiapkan…' : 'Download data saya'}</Btn>
+      <Field label="Status">
+        <SelectInput value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">Semua status</option>
+          <option value="HADIR">Hadir</option>
+          <option value="TELAT">Terlambat</option>
+          <option value="IZIN">Izin</option>
+          <option value="SAKIT">Sakit</option>
+          <option value="ALPA">Alpa</option>
+        </SelectInput>
+      </Field>
+    </>
+  );
+
   return (
     <div className="content dashboard-redesign">
       <PageHead
@@ -258,38 +286,17 @@ export function MyAttendancePage({ title = 'Kehadiran Saya', student = false, em
         sub={student
           ? 'Lihat bagian yang sudah tercatat dan yang masih perlu dilengkapi hari ini.'
            : employee ? 'Riwayat scan datang dan pulang milik Anda.' : 'Gabungan data tap gerbang dan presensi kelas.'}
-        actions={
-          <>
-            <Field label="Rentang">
-              <SelectInput value={days} onChange={(e) => setDays(e.target.value)}>
-                <option value="14">14 hari</option>
-                <option value="30">30 hari</option>
-                <option value="60">60 hari</option>
-              </SelectInput>
-            </Field>
-            <Field label="Format export">
-              <SelectInput value={format} onChange={(e) => setFormat(e.target.value)}>
-                <option value="csv">CSV</option><option value="xlsx">XLSX</option><option value="pdf">PDF</option><option value="docx">DOCX</option>
-              </SelectInput>
-            </Field>
-            <Btn onClick={exportMine} disabled={exporting}>{exporting ? 'Menyiapkan…' : 'Download data saya'}</Btn>
-            <Field label="Status">
-              <SelectInput value={status} onChange={(e) => setStatus(e.target.value)}>
-                <option value="">Semua status</option>
-                <option value="HADIR">Hadir</option>
-                <option value="TELAT">Terlambat</option>
-                <option value="IZIN">Izin</option>
-                <option value="SAKIT">Sakit</option>
-                <option value="ALPA">Alpa</option>
-              </SelectInput>
-            </Field>
-          </>
-        }
+        actions={student ? undefined : filterActions}
       />
 
       {exportError && <div className="inline-error" role="alert"><AlertTriangle size={14} /> {exportError}</div>}
 
       {student && <StudentTodayStatusPanel state={todayStatus} counts={counts} rows={rows} />}
+      {student && (
+        <div className="row page-actions siab2-page-actions student-filter-actions" style={{ marginTop: 14, marginBottom: 14 }}>
+          {filterActions}
+        </div>
+      )}
       {student && <RoleTaskPanel title="Aksi cepat siswa" tasks={[{ title: 'Lihat data hari ini', desc: 'Cek apakah presensi sudah muncul.', onClick: () => go('/siswa/dashboard') }, { title: 'Baca notifikasi', desc: 'Lihat pesan atau tugas dari sekolah.', onClick: () => go('/siswa/notifikasi') }, { title: 'Minta bantuan', desc: 'Jika data salah, hubungi wali kelas atau guru piket.', onClick: () => go('/siswa/panduan'), tone: 'warn' }]} />}
       {student && <SimpleHelpBox title="Yang perlu dipahami" items={['Data bisa belum final sampai guru menyimpan dan menutup sesi.', 'Siswa hanya melihat data, tidak bisa mengubah presensi.', 'Jika ada kesalahan, hubungi wali kelas atau guru piket.']} />}
       <div className="grid g-3">

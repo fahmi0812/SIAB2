@@ -9,15 +9,18 @@ import StatsSection from './siab2-preview/StatsSection';
 
 export default function SIAB2PreviewLanding() {
   return (
-    <main className="siab2-preview" aria-label="SIAB2 Sistem Informasi Akademik Berkarakter">
+    <div className="siab2-preview">
+      <a className="skip-link" href="#main-content">Lewati ke konten utama</a>
       <Navbar />
-      <Hero />
-      <AcademicModules />
-      <RoleJourney />
-      <DashboardPreview />
-      <AcademicParallax />
-      <StatsSection />
-      <ContactFooter />
-    </main>
+      <main id="main-content" tabIndex={-1} aria-label="SIAB2 Sistem Informasi Akademik Berkarakter">
+        <Hero />
+        <AcademicModules />
+        <RoleJourney />
+        <DashboardPreview />
+        <AcademicParallax />
+        <StatsSection />
+        <ContactFooter />
+      </main>
+    </div>
   );
 }

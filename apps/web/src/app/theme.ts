@@ -19,6 +19,9 @@ export function getInitialTheme(): ThemeMode {
   } catch {
     // Ignore storage restrictions (private mode, sandboxed iframe, etc.)
   }
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
   const attr = document.documentElement?.getAttribute('data-theme');
   return attr === 'dark' ? 'dark' : 'light';
 }

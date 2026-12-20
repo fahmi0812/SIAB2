@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AUTH_EXPIRED_EVENT, USER_KEY, apiDownload, apiFetch, formatDateTime, today } from './api';
+import { AUTH_EXPIRED_EVENT, USER_KEY, apiBlob, apiDownload, apiFetch, formatDateTime, today } from './api';
 
 function mockStorage() {
   const map = new Map<string, string>();
@@ -84,6 +84,26 @@ describe('apiDownload official report downloads', () => {
     })));
 
     await expect(apiDownload('/reports/export?reportType=recap_classes&format=pdf')).rejects.toThrow('Dokumen PDF maksimal 1000 baris.');
+  });
+});
+
+describe('apiBlob authenticated file preview', () => {
+  it('returns a blob URL without triggering a download click', async () => {
+    const createObjectURL = vi.fn(() => 'blob:dumas-preview');
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL: vi.fn() });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('%PDF-test', {
+      status: 200,
+      headers: {
+        'content-type': 'application/pdf',
+        'content-disposition': 'inline; filename="bukti.pdf"'
+      }
+    })));
+
+    const result = await apiBlob('/dumas-complaints/dumas-1/pdf', 'pengaduan.pdf');
+
+    expect(result).toMatchObject({ filename: 'bukti.pdf', contentType: 'application/pdf', url: 'blob:dumas-preview' });
+    expect(click).not.toHaveBeenCalled();
   });
 });
 

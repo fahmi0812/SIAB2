@@ -50,12 +50,16 @@ describe('typed route registry', () => {
     expect(navItemsForUser(user('OPERATOR_IT')).map(([, path]) => path)).not.toContain('/admin/master-data');
     // IT surface is devices/id-card/live — not schedule/picket/anomaly/sessions (caps + roles aligned)
     const itNav = navItemsForUser(user('OPERATOR_IT')).map(([, path]) => path);
-    for (const path of ['/admin/schedule', '/admin/picket', '/admin/anomaly', '/admin/sessions']) {
+    for (const path of ['/admin/schedule', '/admin/picket', '/admin/dumas', '/admin/anomaly', '/admin/sessions']) {
       expect(canAccessRoute(path, user('OPERATOR_IT'))).toBe(false);
       expect(itNav).not.toContain(path);
     }
     expect(canAccessRoute('/admin/schedule', user('ADMIN_TU'))).toBe(true);
     expect(canAccessRoute('/admin/picket', user('GURU_PIKET'))).toBe(true);
+    expect(canAccessRoute('/admin/dumas', user('GURU_PIKET'))).toBe(true);
+    expect(canAccessRoute('/admin/dumas', user('ADMIN_TU'))).toBe(true);
+    expect(canAccessRoute('/admin/dumas', user('KEPALA_SEKOLAH'))).toBe(false);
+    expect(navItemsForUser(user('GURU_PIKET')).map(([, path]) => path)).toContain('/admin/dumas');
     expect(canAccessRoute('/admin/android-apk-update', user('ADMIN_TU'))).toBe(true);
     expect(canAccessRoute('/admin/android-apk-update', user('OPERATOR_IT'))).toBe(true);
     expect(canAccessRoute('/admin/android-apk-update', user('SISWA'))).toBe(false);

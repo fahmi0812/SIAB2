@@ -222,6 +222,38 @@ export async function apiDownload(path: string, filename = 'export'): Promise<Ap
   return { filename: finalName, contentType: blob.type, size: blob.size };
 }
 
+export async function apiBlob(path: string, filename = 'berkas'): Promise<ApiDownloadResult & { blob: Blob; url: string }> {
+  const request = () => fetch(`${API_BASE}${path}`, {
+    headers: { accept: '*/*' },
+    credentials: 'include'
+  });
+  let response = await request();
+  const canRefresh = path !== '/auth/login' && path !== '/auth/refresh';
+  let authExpiredNotified = false;
+  if (response.status === 401 && canRefresh) {
+    if (await refreshAuth()) {
+      response = await request();
+    } else {
+      notifyAuthExpired();
+      authExpiredNotified = true;
+    }
+  }
+  if (response.status === 401 && canRefresh && !authExpiredNotified) notifyAuthExpired();
+  if (!response.ok) {
+    const contentType = response.headers.get('content-type') || '';
+    const payload = contentType.includes('application/json') ? await response.json().catch(() => null) : null;
+    const message = Array.isArray(payload?.message) ? payload.message.join(', ') : payload?.message;
+    throw new Error(message || `Berkas gagal dimuat HTTP ${response.status}`);
+  }
+
+  const contentType = response.headers.get('content-type') || 'application/octet-stream';
+  const responseBlob = await response.blob();
+  const blob = responseBlob.type === contentType ? responseBlob : new Blob([responseBlob], { type: contentType });
+  const fallbackName = filename;
+  const finalName = filenameFromContentDisposition(response.headers.get('content-disposition')) || fallbackName;
+  return { blob, url: URL.createObjectURL(blob), filename: finalName, contentType: blob.type, size: blob.size };
+}
+
 export function itemsOf<T = any>(payload: any): T[] {
   if (!payload) return [];
   if (Array.isArray(payload)) return payload;

@@ -291,7 +291,7 @@ test.describe('SIAB2 PRD v2.2 flows', () => {
       { user: { id: 'admin-1', username: 'admin.tu', fullName: 'Admin TU', role: 'ADMIN_TU' }, start: '/admin/dashboard', menus: ['Ringkasan Hari Ini', 'Cek Sesi Kelas', 'Cek Masalah', 'Riwayat Scan', 'Akun & Data Sekolah', 'Panduan'] },
       { user: { id: 'kepala-1', username: 'kepala.sekolah', fullName: 'Kepala Sekolah', role: 'KEPALA_SEKOLAH' }, start: '/admin/principal-dashboard', menus: ['Ringkasan Kepala Sekolah', 'Kehadiran Lengkap Siswa', 'Sholat Siswa', 'Kepala/Staf Hadir', 'Laporan Sekolah', 'Panduan Kepala Sekolah'] },
       { user: { id: 'op-1', username: 'operator.it', fullName: 'Operator IT', role: 'OPERATOR_IT' }, start: '/admin/it-dashboard', menus: ['Cek Sistem', 'HP Scanner & Kartu', 'Aktivitas Sekarang', 'Riwayat Perubahan', 'Panduan Operator'] },
-      { user: { id: 'picket-1', username: 'guru.piket', fullName: 'Guru Piket', role: 'GURU_PIKET' }, start: '/admin/picket-dashboard', menus: ['Tugas Piket Hari Ini', 'Catatan Piket', 'Cek Sesi Kelas', 'Cek Masalah', 'Panduan Piket'] },
+      { user: { id: 'picket-1', username: 'guru.piket', fullName: 'Guru Piket', role: 'GURU_PIKET' }, start: '/admin/picket-dashboard', menus: ['Tugas Piket Hari Ini', 'Catatan Piket', 'DUMAS / Pengaduan', 'Cek Sesi Kelas', 'Cek Masalah', 'Panduan Piket'] },
       { user: { id: 'guru-1', username: 'guru.matematika', fullName: 'Guru Mapel', role: 'GURU_MAPEL' }, start: '/guru/dashboard', menus: ['Ringkasan Mengajar', 'Isi Presensi Kelas', 'Perbaiki Presensi', 'Laporan Kelas Saya', 'Panduan'] },
       { user: { id: 'siswa-1', username: 'siswa.citra', fullName: 'Siswa Citra', role: 'SISWA' }, start: '/siswa/dashboard', menus: ['Kehadiran Saya', 'Tugas / Notifikasi', 'Panduan'] },
       { user: { id: 'dev-1', username: 'developer', fullName: 'Developer Sistem', role: 'DEVELOPER' }, start: '/admin/developer-control', menus: ['Pusat Kontrol', 'Ringkasan Admin', 'Cek Sistem', 'Akun & Data Sekolah', 'Panduan Developer'] }
@@ -653,6 +653,9 @@ test.describe('SIAB2 PRD v2.2 flows', () => {
 
     await page.goto('/guru/presensi');
     await expect(page.getByRole('heading', { name: /Matematika/ })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.locator('#theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     const selectTheme = await page.locator('.input select').first().evaluate((select) => {
       const selectStyle = getComputedStyle(select);
       const option = select.querySelector('option');

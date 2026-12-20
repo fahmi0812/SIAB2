@@ -32,15 +32,15 @@ export function ThemeToggleButton({ id = 'theme-toggle', className = '' }: { id?
 export function ToastHost({ toasts, onClose }: { toasts: ToastMessage[]; onClose: (id: number) => void }) {
   if (!toasts.length) return null;
   return (
-    <div style={{ position: 'fixed', top: 18, right: 18, zIndex: 600, display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 420 }}>
+    <div className="toast-host">
       {toasts.map((t) => {
         const icon = t.type === 'bad' ? <AlertTriangle size={16} aria-hidden="true" /> : t.type === 'warn' ? <AlertTriangle size={16} aria-hidden="true" /> : <Check size={16} aria-hidden="true" />;
         return (
-          <div key={t.id} className={`toast ${t.type || ''}`} role="status" aria-live="polite" style={{ position: 'static', minWidth: 280, maxWidth: 480, right: 'auto', top: 'auto' }}>
+          <div key={t.id} className={`toast ${t.type || ''}`} role="status" aria-live="polite">
             <div className="row" style={{ gap: 10 }}>
               {icon}
               <span style={{ flex: 1, lineHeight: 1.4 }}>{t.message}</span>
-              <button className="btn icon ghost" style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }} onClick={() => onClose(t.id!)} aria-label="Tutup notifikasi"><X size={16} aria-hidden="true" /></button>
+              <button type="button" className="btn icon ghost" style={{ width: 44, height: 44, minWidth: 44, minHeight: 44 }} onClick={() => onClose(t.id!)} aria-label="Tutup notifikasi"><X size={16} aria-hidden="true" /></button>
             </div>
           </div>
         );
@@ -125,7 +125,11 @@ export function statusLabel(status?: string | null): string {
     GURU_MAPEL: 'Guru Mapel',
     GURU_PIKET: 'Guru Piket',
     SISWA: 'Siswa',
-    DEVELOPER: 'Developer'
+    DEVELOPER: 'Developer',
+    BARU: 'Baru',
+    DIPROSES: 'Diproses',
+    SELESAI: 'Selesai',
+    DITOLAK: 'Ditolak'
   } as Record<string, string>)[String(status)] || status || '—';
 }
 
@@ -134,14 +138,18 @@ const ATTENDANCE_STATUS_CODE: Record<string, string> = {
   TELAT: 'T',
   IZIN: 'I',
   SAKIT: 'S',
-  ALPA: 'A'
+  ALPA: 'A',
+  BARU: 'B',
+  DIPROSES: 'P',
+  SELESAI: '✓',
+  DITOLAK: 'X'
 };
 
 export function StatusPill({ status }: { status?: string | null }) {
   const key = String(status || '');
   const tone = ({
     HADIR: 'ok', TELAT: 'warn', IZIN: 'info', SAKIT: 'acc', ALPA: 'bad', EXCUSED_ABSENCE: 'info', ALPA_MENGAJAR: 'bad',
-    OPEN: 'ok', CLOSED: '', SCHEDULED: '', MISSED: 'bad', ACTIVE: 'ok', LOST: 'bad', INACTIVE: '', REVOKED: 'bad', RESOLVED: 'ok', QUEUED: 'warn', IN: 'ok', OUT: 'info', WARN: 'warn', URGENT: 'bad', PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad', CANCELLED: '', DINAS_LUAR: 'info', IN_REVIEW: 'info', ESCALATED: 'warn', HIGH: 'warn', LOW: 'info', GATE_TAP: 'ok', ANOMALY: 'warn', SESSION_OPENED: 'ok', SESSION_CLOSED: 'info', CLASS_ATTENDANCE: 'info', TEACHER_CHECKIN: 'ok', TEACHER_CHECKOUT: 'info', GATE: 'ok', QR_ANDROID: 'ok', GATE_IN: 'ok', GATE_OUT: 'info', MUSHOLA: 'info', CLASS: 'warn', MANUAL: 'info', DHUHA: 'ok', DZUHUR: 'ok', ASHAR: 'ok', HADIR_LENGKAP: 'ok', BELUM_SCAN_DATANG: 'warn', BELUM_SCAN_PULANG: 'warn', BELUM_ABSEN_KELAS: 'warn', BELUM_SCAN_SHOLAT: 'warn', PERLU_VERIFIKASI: 'bad', BELUM_SCAN_GERBANG: 'warn', BELUM_SCAN_DHUHA: 'warn', BELUM_SCAN_DZUHUR: 'warn', BELUM_SCAN_ASHAR: 'warn', BELUM_SCAN_KELUAR_GERBANG: 'warn', KEPALA_SEKOLAH: 'acc', DEVELOPER: 'acc'
+    OPEN: 'ok', CLOSED: '', SCHEDULED: '', MISSED: 'bad', ACTIVE: 'ok', LOST: 'bad', INACTIVE: '', REVOKED: 'bad', RESOLVED: 'ok', QUEUED: 'warn', IN: 'ok', OUT: 'info', WARN: 'warn', URGENT: 'bad', PENDING: 'warn', APPROVED: 'ok', REJECTED: 'bad', CANCELLED: '', DINAS_LUAR: 'info', IN_REVIEW: 'info', ESCALATED: 'warn', HIGH: 'warn', LOW: 'info', GATE_TAP: 'ok', ANOMALY: 'warn', SESSION_OPENED: 'ok', SESSION_CLOSED: 'info', CLASS_ATTENDANCE: 'info', TEACHER_CHECKIN: 'ok', TEACHER_CHECKOUT: 'info', GATE: 'ok', QR_ANDROID: 'ok', GATE_IN: 'ok', GATE_OUT: 'info', MUSHOLA: 'info', CLASS: 'warn', MANUAL: 'info', DHUHA: 'ok', DZUHUR: 'ok', ASHAR: 'ok', HADIR_LENGKAP: 'ok', BELUM_SCAN_DATANG: 'warn', BELUM_SCAN_PULANG: 'warn', BELUM_ABSEN_KELAS: 'warn', BELUM_SCAN_SHOLAT: 'warn', PERLU_VERIFIKASI: 'bad', BELUM_SCAN_GERBANG: 'warn', BELUM_SCAN_DHUHA: 'warn', BELUM_SCAN_DZUHUR: 'warn', BELUM_SCAN_ASHAR: 'warn', BELUM_SCAN_KELUAR_GERBANG: 'warn', KEPALA_SEKOLAH: 'acc', DEVELOPER: 'acc', BARU: 'info', DIPROSES: 'warn', SELESAI: 'ok', DITOLAK: 'bad'
   } as Record<string, string>)[key] || '';
   const code = ATTENDANCE_STATUS_CODE[key];
   const semanticTone = [tone, code ? key.toLowerCase() : ''].filter(Boolean).join(' ');
