@@ -1,5 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '../common/password-hash';
 import { auditedTransaction } from '../common/audit-log';
 
 export type AdminBootstrapEnv = Record<string, string | undefined>;
@@ -134,7 +134,7 @@ export async function ensureProductionAdmin(prisma: BootstrapPrisma, options: Ad
     };
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password, 10);
   const created = await auditedTransaction<{ id: string; username: string; mustChangePassword: boolean }>(prisma as unknown as PrismaClient, async ({ tx, audit }) => {
     const user = await (tx as unknown as PrismaClient).user.create({
       data: {

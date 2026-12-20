@@ -19,6 +19,13 @@ RUN apt-get update \
   && test -x /opt/android-sdk/build-tools/35.0.0/apksigner \
   && rm -rf /tmp/build-tools.zip /tmp/android-build-tools
 
+FROM rust:1.86-slim-bookworm AS rust-doc-builder
+WORKDIR /build/rust/siab2-doc-rs
+COPY rust/siab2-doc-rs/Cargo.toml rust/siab2-doc-rs/Cargo.lock ./
+COPY rust/siab2-doc-rs/src ./src
+RUN CARGO_BUILD_JOBS=2 cargo build --release --locked \
+  && install -m 0755 target/release/doc_worker /usr/local/bin/doc_worker
+
 FROM node:20-bookworm-slim AS build
 WORKDIR /workspace/apps/api
 
@@ -42,7 +49,8 @@ FROM node:20-bookworm-slim
 WORKDIR /app/apps/api
 ENV NODE_ENV=production \
     ANDROID_AAPT_PATH=/opt/android-sdk/build-tools/35.0.0/aapt \
-    ANDROID_APKSIGNER_PATH=/opt/android-sdk/build-tools/35.0.0/apksigner
+    ANDROID_APKSIGNER_PATH=/opt/android-sdk/build-tools/35.0.0/apksigner \
+    SIAB2_DOC_WORKER_BIN=/usr/local/bin/doc_worker
 
 RUN apt-get update \
   && apt-get upgrade -y \
@@ -51,6 +59,7 @@ RUN apt-get update \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /root/.npm
 
 COPY --from=android-tools /opt/android-sdk /opt/android-sdk
+COPY --from=rust-doc-builder /usr/local/bin/doc_worker /usr/local/bin/doc_worker
 COPY --from=build /workspace/packages /app/packages
 COPY --from=build /workspace/apps/api/node_modules ./node_modules
 COPY --from=build /workspace/apps/api/dist ./dist
@@ -61,7 +70,8 @@ RUN find ./assets -type d -exec chmod 755 {} + \
   && mkdir -p /app/uploads/android-apk-releases /app/uploads/teacher-leave \
   && chown -R node:node /app/uploads \
   && /opt/android-sdk/build-tools/35.0.0/aapt version \
-  && /opt/android-sdk/build-tools/35.0.0/apksigner version
+  && /opt/android-sdk/build-tools/35.0.0/apksigner version \
+  && test -x /usr/local/bin/doc_worker
 COPY --from=build /workspace/prisma ./prisma
 
 USER node

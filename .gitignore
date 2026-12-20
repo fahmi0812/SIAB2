@@ -126,3 +126,15 @@ DataSekolah/*.pdf
 .pi/memory/
 .tmp/
 audit-full/
+
+# Personal/credential exports and local run state (never commit)
+DataSekolah/*.csv
+Data Akun/*.csv
+.claude/settings.local.json
+.claude/worktrees/
+outputs/
+runtime/
+
+# Rust Wave 1 doc_worker build outputs
+rust/*/target/
+apps/api/bin/doc_worker

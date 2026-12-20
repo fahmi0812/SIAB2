@@ -8,7 +8,7 @@ import {
   StudentAttendanceStatus,
   TeacherSessionStatus
 } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '../common/password-hash';
 import { readerCredentialDigest } from '../modules/security/device-signature.service';
 
 const prisma = new PrismaClient();
@@ -47,7 +47,7 @@ async function upsertUser(params: {
   role: Role;
   password: string;
 }) {
-  const passwordHash = await bcrypt.hash(params.password, 10);
+  const passwordHash = await hashPassword(params.password, 10);
 
   return prisma.user.upsert({
     where: { username: params.username },

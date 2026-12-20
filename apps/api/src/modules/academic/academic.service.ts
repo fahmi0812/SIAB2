@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '../../common/password-hash';
 import { CardStatus, Prisma, Role } from '@prisma/client';
 import { writeAudit } from '../../common/audit-log';
 import { addCalendarDays, businessDateKey } from '../../common/business-time';
@@ -605,7 +605,7 @@ export class AcademicService {
     const passwordHashConcurrency = 4;
     for (let offset = 0; offset < newRows.length; offset += passwordHashConcurrency) {
       const chunk = newRows.slice(offset, offset + passwordHashConcurrency);
-      const hashes = await Promise.all(chunk.map((row) => bcrypt.hash(row.password, 10)));
+      const hashes = await Promise.all(chunk.map((row) => hashPassword(row.password, 10)));
       chunk.forEach((row, index) => preparedPasswordHashes.set(row.index, hashes[index]));
     }
 

@@ -5,7 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import type { RequestMeta } from '../../common/request-meta';
 import { writeAudit } from '../../common/audit-log';
-import bcrypt from 'bcryptjs';
+import { comparePassword, hashPassword } from '../../common/password-hash';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
 // Elder-friendly defaults: allow more typos before lock; short window/lock (1 min).
@@ -97,7 +97,7 @@ export class AuthService {
       throw publicLoginError();
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+    const isPasswordValid = await comparePassword(password, user.passwordHash);
     if (!isPasswordValid) {
       await this.registerFailedAttempt(attemptKeys, normalizedUsername, user.id, meta, 'bad_password');
       throw publicLoginError();
@@ -330,8 +330,8 @@ export class AuthService {
     if (currentPassword === newPassword) throw new HttpException('Password baru harus berbeda.', HttpStatus.BAD_REQUEST);
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || !user.active) throw new UnauthorizedException('Sesi tidak aktif. Silakan masuk ulang.');
-    if (!await bcrypt.compare(currentPassword, user.passwordHash)) throw publicLoginError();
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    if (!await comparePassword(currentPassword, user.passwordHash)) throw publicLoginError();
+    const passwordHash = await hashPassword(newPassword, 10);
     await this.prisma.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: userId },

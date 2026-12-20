@@ -1,5 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '../common/password-hash';
 import { auditedTransaction } from '../common/audit-log';
 import { validateAdminUsername, validateInitialPassword } from './ensure-admin';
 
@@ -31,7 +31,7 @@ async function main() {
     return;
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await hashPassword(password, 10);
   const created = await auditedTransaction<{ id: string; username: string }>(prisma, async ({ tx, audit }) => {
     const user = await (tx as unknown as PrismaClient).user.create({
       data: {
