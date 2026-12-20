@@ -25,6 +25,8 @@ Endpoint legacy `/api/v1/attendance/qr-scan` tetap tersedia untuk input manual a
 
 Dokumentasi:
 
+- `docs/PRD_EHADIR_v2_2.md` — Product Requirement Document (PRD) kanonik
+- `docs/adr/README.md` — Architecture Decision Records (ADR)
 - `docs/deployment/vps-production-runbook.md` — runbook deployment VPS production terkini
 - `docs/deployment/post-deploy-checklist.md` — checklist monitoring setelah deploy
 - `docs/ADR_ANDROID_QR_READER_ENDPOINT.md`

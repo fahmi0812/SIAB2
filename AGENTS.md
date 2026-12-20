@@ -27,7 +27,6 @@ SIAB2 / SchoolHub e-Hadir serves MAN 1 Rokan Hulu attendance: authenticated web 
 - Shared package: dual ESM/CommonJS JavaScript API with TypeScript declarations.
 - Data layer: Prisma schema, migrations, fixtures, and TypeScript seed.
 - Operations: Docker Compose plus Caddy, Nginx, systemd, `ops/`, and `scripts/` assets.
-- Video composition: HyperFrames 0.7.54, HTML/CSS, paused deterministic GSAP timeline, local WOFF2 fonts, and screenshot-based visual QA.
 
 ## Entry Points
 - API bootstrap and module assembly: `apps/api/src/main.ts`, `apps/api/src/app.module.ts`.
@@ -46,8 +45,7 @@ SIAB2 / SchoolHub e-Hadir serves MAN 1 Rokan Hulu attendance: authenticated web 
 - `ops/`, `scripts/`: deployment, health, backup, security, UAT, and operational automation.
 - `DataSekolah/generator-tanda-pengenal/`: React/Vite source for deployed identity-card generator; build output is copied into `apps/web/public/id-card-generator/` and served through SIAB2 web runtime.
 - `Data Akun/generator-tanda-pengenal/`: separately maintained React/Vite account-card generator source. Current root evidence does not identify its build as deployed static bundle; do not assume it is independently served or is production bundle source without deployment evidence.
-- `videos/siab2-tutorial/`: isolated HyperFrames product-tutorial source and QA assets. It explains SIAB2 behavior but is not application runtime source; do not change `apps/web`, `apps/api`, or `prisma` while editing this composition unless separately requested.
-- `docs/`, `design/`, `tools/`, `backend/`, `web/`: supporting material or legacy/non-runtime areas. Inspect before treating as source of truth.
+- `docs/`, `tools/`: documentation, Architecture Decision Records (ADRs), and operator utilities.
 
 ## Global Contracts
 - API global prefix: `/api/v1`. Health paths: `/api/v1/health/live`, `/api/v1/health/ready`; metrics also expose `/metrics` and `/api/v1/metrics`.
@@ -90,8 +88,6 @@ Run from repository root unless command says otherwise.
 - `npm run security:android`
 - `npm run uat:smoke`
 - `npm run validate:final`
-- `npm run dev --prefix videos/siab2-tutorial`
-- `npm run check --prefix videos/siab2-tutorial`
 
 ## Verification
 - API change: run closest Jest test, then `npm run typecheck --prefix apps/api` and/or `npm run lint --prefix apps/api`.
@@ -101,7 +97,6 @@ Run from repository root unless command says otherwise.
 - Android change: follow `apps/android-reader/README.md`; JDK 17/21 and Android SDK required. Use `./test-jdk17.sh` or `./gradlew testDebugUnitTest` when environment permits.
 - Prisma change: review migration, run `npm run prisma:generate`, then targeted API checks. Apply migration only with environment approval.
 - Cross-service behavior: choose existing root contract, integration, full-stack, UAT, or security command matching scope. Do not run deploy commands without explicit approval.
-- HyperFrames video change: run `hyperframes lint --verbose` and `hyperframes check --strict` from `videos/siab2-tutorial/`; inspect fresh snapshots/contact sheets for every interaction beat. Preview is allowed; render, publish, or upload only with explicit user approval.
 
 ## Known Constraints
 - Production services require environment configuration and external PostgreSQL/Redis; do not inspect `.env` files.
@@ -119,4 +114,3 @@ Run from repository root unless command says otherwise.
 - `prisma/AGENTS.md` — data schema, migration, and seed guidance.
 - `Data Akun/generator-tanda-pengenal/AGENTS.md` — separate account-card generator source guidance; deployed-bundle source is not confirmed here.
 - `DataSekolah/generator-tanda-pengenal/AGENTS.md` — deployed school-card generator source, static-bundle synchronization, and access coupling.
-- `videos/siab2-tutorial/AGENTS.md` — isolated HyperFrames composition, deterministic timeline, local asset, screenshot, QA, and render-approval contracts.
