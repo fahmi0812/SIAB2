@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#F7F7F7" />
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage ? window.localStorage.getItem('siab2_theme') : null;
+          var prefersDark = !saved && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || prefersDark) {
+            document.documentElement.dataset.theme = 'dark';
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute('content', '#0F1F10');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="description" content="SIAB2 — Sistem Informasi Akademik Berkarakter MAN 1 Rokan Hulu" />
+    <meta property="og:title" content="SIAB2 · Sistem Informasi Akademik Berkarakter" />
+    <meta property="og:description" content="SIAB2 — Sistem Informasi Akademik Berkarakter MAN 1 Rokan Hulu" />
+    <meta property="og:type" content="website" />
+    <title>SIAB2 · Sistem Informasi Akademik Berkarakter</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
