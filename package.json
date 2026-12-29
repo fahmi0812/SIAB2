@@ -67,12 +67,12 @@
     "ops:amnesty-open-flags": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' scripts/amnesty_open_flags.ts"
   },
   "dependencies": {
-    "@prisma/client": "^5.22.0",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "^6.0.0",
-    "prisma": "^5.22.0",
+    "prisma": "^8.0.1",
     "ts-node": "10.9.2",
     "typescript": "7.1.2"
   },
