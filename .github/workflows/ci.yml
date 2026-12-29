@@ -88,11 +88,11 @@ jobs:
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
             rust/siab2-doc-rs/target/
-          key: ${{ runner.os }}-doc-worker-1.86-${{ hashFiles('rust/siab2-doc-rs/Cargo.lock') }}
+          key: ${{ runner.os }}-doc-worker-1.89-${{ hashFiles('rust/siab2-doc-rs/Cargo.lock') }}
       - name: Build Rust doc_worker binary
         run: |
-          rustup toolchain install 1.86.0 --profile minimal
-          cargo +1.86.0 build --release --locked --manifest-path rust/siab2-doc-rs/Cargo.toml
+          rustup toolchain install 1.89.0 --profile minimal
+          cargo +1.89.0 build --release --locked --manifest-path rust/siab2-doc-rs/Cargo.toml
           mkdir -p apps/api/bin
           cp rust/siab2-doc-rs/target/release/doc_worker apps/api/bin/doc_worker
           chmod +x apps/api/bin/doc_worker
