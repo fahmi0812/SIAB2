@@ -67,6 +67,13 @@ describe('local audit trust-boundary and preflight endpoint guards', () => {
     expect(isApprovedConnectedTestServer({ ...target, allowCiContainerBridge: true, databaseName: 'postgres' })).toBe(false);
     expect(isApprovedConnectedTestServer({ ...target, allowCiContainerBridge: true, serverAddress: '203.0.113.10' })).toBe(false);
     expect(isApprovedConnectedTestServer({ ...target, allowCiContainerBridge: true, serverPort: 6432 })).toBe(false);
+    expect(isApprovedConnectedTestServer({
+      serverAddress: '127.0.0.1/32',
+      serverPort: 5432,
+      databaseName: 'schoolhub_audit_boundary_ci',
+      expectedDatabaseName: 'schoolhub_audit_boundary_ci',
+      allowCiContainerBridge: false
+    })).toBe(true);
   });
 
   it('uses half-open timestamp ranges for teacher, class, and non-null room overlap checks', () => {
@@ -108,12 +115,14 @@ describe('local audit trust-boundary and preflight endpoint guards', () => {
       { name: 'migration_empty_database_creates_no_audit_rows', ok: true },
       { name: 'migration_populated_database_preserves_historical_audit_rows_byte_equivalent', ok: true },
       { name: 'concurrent_approval_database_locking', ok: true, detail: 'approved=1;rejected=1' },
-      { name: 'local_integration_execution', ok: false, detail: 'postgresql://user:password@localhost:5432/audit_boundary_ci' }
+      { name: 'local_integration_execution', ok: false, detail: 'postgresql://user:password@localhost:5432/audit_boundary_ci' },
+      { name: 'local_integration_populated_database_reset', ok: false, detail: 'unknown or unexpected option: --skip-generate' }
     ]);
     const serialized = JSON.stringify(report);
 
-    expect(report).toMatchObject({ status: 'PASS', executed: true, resultCount: 4, passCount: 3, failCount: 1 });
+    expect(report).toMatchObject({ status: 'PASS', executed: true, resultCount: 5, passCount: 3, failCount: 2 });
     expect(serialized).toContain('approved=1;rejected=1');
+    expect(serialized).toContain('unknown or unexpected option: --skip-generate');
     expect(serialized).not.toContain('postgresql://');
     expect(serialized).not.toContain('password');
     expect(serialized).not.toContain('local_integration_execution","ok":false,"detail');
