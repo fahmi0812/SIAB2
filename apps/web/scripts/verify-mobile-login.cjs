@@ -2,7 +2,7 @@ const { chromium } = require('playwright-core');
 const path = require('path');
 
 const OUT_DIR = path.join(__dirname, '../qa-screenshots');
-const URL = process.env.PROD_URL || 'https://preferences-nail-division-needle.trycloudflare.com';
+const URL = process.env.PROD_URL || 'http://127.0.0.1:8080';
 const fs = require('fs');
 if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
