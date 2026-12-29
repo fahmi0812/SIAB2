@@ -115,7 +115,7 @@ jobs:
       - name: Validate Gradle wrapper
         run: |
           test -x apps/android-reader/gradlew
-          grep -q 'https\\://services.gradle.org/distributions/gradle-8.11.1-bin.zip' apps/android-reader/gradle/wrapper/gradle-wrapper.properties
+          grep -q 'https\\://services.gradle.org/distributions/gradle-8.13-bin.zip' apps/android-reader/gradle/wrapper/gradle-wrapper.properties
       - name: Android static security, lint, tests, and debug build
         run: bash scripts/android_release_security.sh
       - if: always()
@@ -392,6 +392,7 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
+      - run: npx prisma7 generate --config prisma7.config.ts
       - run: npm run test:upgrade-migrations
       - name: Run audit trust-boundary local database integration
         env:
