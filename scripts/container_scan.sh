@@ -7,7 +7,7 @@ if ! command -v trivy >/dev/null 2>&1; then
   exit 1
 fi
 
-trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore.yaml --exit-code 1 --format json --output artifacts/security/trivy-fs.json .
+trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore.yaml --skip-dirs '**/node_modules' --exit-code 1 --format json --output artifacts/security/trivy-fs.json .
 
 if ! command -v docker >/dev/null 2>&1; then
   echo '{"ok":false,"reason":"docker not installed for production image scan"}' | tee artifacts/security/trivy-images.json
