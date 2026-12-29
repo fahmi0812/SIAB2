@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { verifyAuditTrustBoundary } from '../apps/api/src/modules/security/audit-trust-boundary.core';
 
@@ -10,7 +11,7 @@ function argValue(name: string, fallback: string) {
 }
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const outputPath = resolve(argValue('--json', 'artifacts/audit/audit-chain-preflight.json'));
   try {
     const [entries, state, epochs, incidents] = await Promise.all([

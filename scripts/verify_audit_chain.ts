@@ -1,8 +1,9 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { verifyAuditTrustBoundary } from '../apps/api/src/modules/security/audit-trust-boundary.core';
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   try {
     const [entries, state, epochs, incidents] = await Promise.all([
       prisma.auditEntry.findMany({ orderBy: { sequence: 'asc' } }),

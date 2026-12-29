@@ -10,6 +10,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, Role, SessionStatus } from '@prisma/client';
 
 function argValue(name: string): string | null {
@@ -50,7 +51,7 @@ async function main() {
   }
 
   const jsonOut = resolve(argValue('--json') ?? 'artifacts/ops/teacher-schedule-readiness.json');
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const today = jakartaTodayUtcDate();
   const dayOfWeek = jakartaDayOfWeek();
 

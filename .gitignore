@@ -94,6 +94,7 @@ de7/
 # Local/CI generated artifacts
 artifacts/
 apps/api/.prisma-generate/
+prisma/generated/
 
 # SIAB2 video voice + HyperFrames outputs
 Voice/env

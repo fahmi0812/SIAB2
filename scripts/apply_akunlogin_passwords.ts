@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import bcrypt from 'bcryptjs';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, Role } from '@prisma/client';
 
 // exceljs lives under apps/api; resolve without adding a root dependency.
@@ -349,7 +350,7 @@ async function main() {
     process.exit(2);
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const startedAt = new Date();
   const passwordsByUsername = new Map<string, string>();
 

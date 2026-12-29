@@ -16,6 +16,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient, Role, SessionStatus, TeacherLeaveStatus } from '@prisma/client';
 import {
   addCalendarDays,
@@ -253,7 +254,7 @@ async function main() {
     }
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const gates: Gate[] = [];
   const report: Record<string, unknown> = {
     mode: mutating ? 'mutate' : 'preflight',

@@ -21,7 +21,7 @@ else
   echo "WARNING: docker not installed; skipping local compose config validation" >&2
 fi
 npm run prisma:generate
-npx prisma validate --schema prisma/schema.prisma
+npx prisma7 validate --config prisma7.config.ts
 npm run lint:all
 npm run typecheck:all
 npm run build:all

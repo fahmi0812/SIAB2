@@ -1,3 +1,4 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { verifyAuditTrustBoundary } from '../modules/security/audit-trust-boundary.core';
 import {
@@ -8,7 +9,7 @@ import {
   type ReadinessSeverity
 } from '../modules/security/readiness-report';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 type CheckResult = { name: string; severity: ReadinessSeverity; count: number; details: unknown[] };
 

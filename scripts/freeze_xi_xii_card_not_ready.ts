@@ -17,6 +17,7 @@
  */
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PrismaClient,
   QrCredentialStatus,
@@ -95,7 +96,7 @@ async function main() {
     }
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const today = jakartaTodayUtcDate();
   const yesterday = addDaysUtcDate(today, -1);
   const report: Record<string, unknown> = {

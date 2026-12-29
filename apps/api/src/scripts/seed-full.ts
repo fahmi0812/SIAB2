@@ -1,3 +1,4 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import {
   CardStatus,
   PrismaClient,
@@ -11,7 +12,7 @@ import {
 import { hashPassword } from '../common/password-hash';
 import { readerCredentialDigest } from '../modules/security/device-signature.service';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 function jakartaDateKey(value: Date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);

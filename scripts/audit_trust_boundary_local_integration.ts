@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { approveAuditTrustBoundary } from '../apps/api/src/modules/security/audit-trust-boundary.approval';
 import { canonicalize } from '../apps/api/src/modules/security/canonical-json';
@@ -141,7 +142,7 @@ export function writeSanitizedLocalIntegrationReport(report: object) {
 }
 
 function copyPreBoundaryMigrations(tempRoot: string) {
-  const sourcePrisma = resolve(__dirname, '..', 'prisma');
+  const sourcePrisma = resolve(__dirname, '..', 'prisma7');
   const targetPrisma = join(tempRoot, 'prisma');
   const sourceMigrations = join(sourcePrisma, 'migrations');
   const targetMigrations = join(targetPrisma, 'migrations');
@@ -172,7 +173,7 @@ function addTrustBoundaryMigration(prismaDirectory: string) {
 
 function migrateLocalTestDatabase(prismaDirectory: string, schemaPath: string, databaseUrl: string) {
   addTrustBoundaryMigration(prismaDirectory);
-  runMigrations(prismaDirectory, ['migrate', 'deploy', '--schema', schemaPath], databaseUrl);
+  runMigrations(prismaDirectory, ['migrate', 'deploy', '--config', 'prisma7.config.ts'], databaseUrl);
 }
 
 async function expectRejected(name: string, task: () => Promise<unknown>, results: Result[]) {
@@ -194,7 +195,7 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     return;
   }
 
-  const connectionGuard = new PrismaClient({ datasources: { db: { url: target.url } } });
+  const connectionGuard = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
   try {
     if (!await verifyConnectedTestServer(connectionGuard, target.databaseName)) {
       const report = createSanitizedLocalIntegrationReport('SKIPPED_CONNECTED_SERVER_NOT_APPROVED', false, []);
@@ -228,7 +229,7 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     runMigrations(localPrismaDirectory, ['migrate', 'deploy', '--schema', schemaPath], target.url);
     integrationStage = 'empty_database_boundary_migration';
     migrateLocalTestDatabase(localPrismaDirectory, schemaPath, target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     results.push({
       name: 'migration_empty_database_creates_no_audit_rows',
       ok: (await prisma.auditEntry.count()) === 0 && (await prisma.auditChainEpoch.count()) === 0 && (await prisma.auditIntegrityIncident.count()) === 0
@@ -240,7 +241,7 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     integrationStage = 'populated_database_reset';
     rmSync(join(localPrismaDirectory, 'migrations', TRUST_BOUNDARY_MIGRATION), { recursive: true, force: true });
     runMigrations(localPrismaDirectory, ['migrate', 'reset', '--force', '--skip-generate', '--skip-seed', '--schema', schemaPath], target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     const firstPayload = canonicalize({ action: 'synthetic.audit.1' }) as Prisma.InputJsonValue;
     const firstHash = hashAuditEntry(null, firstPayload);
     const secondPayload = canonicalize({ action: 'synthetic.audit.2' }) as Prisma.InputJsonValue;
@@ -267,13 +268,13 @@ export async function runAuditTrustBoundaryLocalIntegration() {
 
     integrationStage = 'populated_database_boundary_migration';
     migrateLocalTestDatabase(localPrismaDirectory, schemaPath, target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     const historicalAfter = await prisma.auditEntry.findMany({ orderBy: { sequence: 'asc' } });
     const historicalAfterBytes = JSON.stringify(historicalAfter, (_key, value) => typeof value === 'bigint' ? value.toString() : value);
     results.push({ name: 'migration_populated_database_preserves_historical_audit_rows_byte_equivalent', ok: historicalBeforeBytes === historicalAfterBytes });
 
     const approvalInput = { incidentCode: 'AUDIT_BOUNDARY_LOCAL_TEST', expectedLatestSequence: 2n, expectedLastTrustedSequence: 1n, approvalReference: 'CHG-AUDIT-LOCAL-001', dryRun: false, confirm: true };
-    competingPrisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    competingPrisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     integrationStage = 'concurrent_approval';
     const approvalSettlements = await Promise.allSettled([
       approveAuditTrustBoundary(prisma as never, approvalInput),
