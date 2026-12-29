@@ -142,7 +142,7 @@ export function writeSanitizedLocalIntegrationReport(report: object) {
 }
 
 function copyPreBoundaryMigrations(tempRoot: string) {
-  const sourcePrisma = resolve(__dirname, '..', 'prisma7');
+  const sourcePrisma = resolve(__dirname, '..', 'prisma');
   const targetPrisma = join(tempRoot, 'prisma');
   const sourceMigrations = join(sourcePrisma, 'migrations');
   const targetMigrations = join(targetPrisma, 'migrations');
