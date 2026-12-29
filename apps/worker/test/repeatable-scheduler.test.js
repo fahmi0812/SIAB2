@@ -341,7 +341,7 @@ test('BullMQ integration removes and recreates exact repeatable schedules withou
     queueName,
     name: 'auto-missed',
     intervalMs: 15_000,
-    jobId: 'repeat:auto-missed',
+    jobId: 'repeat-auto-missed',
     maxRepairs: 1,
     repeat: { every: 15_000, immediately: true }
   };
@@ -349,7 +349,7 @@ test('BullMQ integration removes and recreates exact repeatable schedules withou
     queueName,
     name: 'unrelated-schedule',
     intervalMs: 45_000,
-    jobId: 'repeat:unrelated-schedule',
+    jobId: 'repeat-unrelated-schedule',
     repeat: { every: 45_000, immediately: true }
   };
   const queue = new Queue(queueName, {
