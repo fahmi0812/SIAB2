@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -70,11 +70,11 @@ jobs:
       - run: npm ci --prefix apps/api
       - run: npm ci --prefix apps/web
       - run: npm ci --prefix apps/worker
-      - run: npx prisma format --schema prisma/schema.prisma
+      - run: npx prisma7 format --config prisma7.config.ts
       - run: git diff --exit-code prisma/schema.prisma
-      - run: npx prisma validate --schema prisma/schema.prisma
+      - run: npx prisma7 validate --config prisma7.config.ts
       - run: npm run prisma:generate
-      - run: npx prisma migrate deploy --schema prisma/schema.prisma
+      - run: npx prisma7 migrate deploy --config prisma7.config.ts
       - run: npm run audit:preflight-chain -- --json=artifacts/audit/audit-chain-preflight-after-migrate.json
       - run: npm run audit:verify-chain
       - run: npm run typecheck:all
@@ -215,7 +215,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
@@ -335,7 +335,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -344,7 +344,7 @@ jobs:
             apps/worker/package-lock.json
       - run: npm ci && npm ci --prefix apps/api && npm ci --prefix apps/web && npm ci --prefix apps/worker
       - run: npm run prisma:generate
-      - run: npx prisma migrate deploy --schema prisma/schema.prisma
+      - run: npx prisma7 migrate deploy --config prisma7.config.ts
       - run: npm run preflight:production -- --json=artifacts/preflight/production-readiness-preflight.json
       - run: npm run test:integration -- --json=artifacts/integration/postgres-integration.json
       - run: npm run test:concurrency -- --json=artifacts/concurrency/postgres-concurrency.json
@@ -388,7 +388,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
@@ -433,7 +433,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -477,7 +477,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci --prefix apps/web
@@ -535,7 +535,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -602,14 +602,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
             apps/api/package-lock.json
       - run: npm ci && npm ci --prefix apps/api
       - run: npm run prisma:generate
-      - run: npx prisma migrate deploy --schema prisma/schema.prisma
+      - run: npx prisma7 migrate deploy --config prisma7.config.ts
       - run: npm run prisma:seed
       - run: npm run build --prefix apps/api
       - run: |
@@ -678,7 +678,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -729,12 +729,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: '20.20.2'
+          node-version: '24'
           cache: npm
           cache-dependency-path: package-lock.json
       - run: npm ci
       - run: npm run prisma:generate
-      - run: npx prisma migrate deploy --schema prisma/schema.prisma
+      - run: npx prisma7 migrate deploy --config prisma7.config.ts
       - run: npm run prisma:seed
       - run: psql postgresql://schoolhub:schoolhub_test_password@localhost:5432/postgres -c 'CREATE DATABASE schoolhub_restore;'
       - run: npm run ops:backup-restore-drill
