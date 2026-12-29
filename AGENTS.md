@@ -20,8 +20,8 @@ SIAB2 / SchoolHub e-Hadir serves MAN 1 Rokan Hulu attendance: authenticated web 
 - Any VPS-to-local synchronization must exclude `.env`, databases, uploads, logs, backups, generated artifacts, build output, caches, and runtime state. Preserve local-only files unless an explicit reviewed decision covers them.
 
 ## Technology
-- API: NestJS 11, TypeScript, Prisma 5, PostgreSQL, Redis, Helmet, JWT and class-validator.
-- Web: React 18.3, TypeScript, Vite 8, Tailwind 3, Vitest and Playwright.
+- API: NestJS 12, TypeScript, Prisma 7 client with Prisma 8 contract emit, PostgreSQL, Redis, Helmet, JWT and class-validator.
+- Web: React 18.3, TypeScript, Vite 8, Tailwind 4, Vitest and Playwright.
 - Worker: Node.js, BullMQ, Redis, Axios, Node test runner.
 - Android reader: Kotlin, Jetpack Compose, CameraX, ML Kit, OkHttp/Retrofit, Room, Android Keystore.
 - Shared package: dual ESM/CommonJS JavaScript API with TypeScript declarations.
