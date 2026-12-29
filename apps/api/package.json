@@ -22,7 +22,7 @@
     "@nestjs/platform-express": "12.7.6",
     "@prisma/client": "^7.10.1",
     "@schoolhub/shared": "file:../../packages/shared",
-    "bcrypt": "5.1.1",
+    "bcrypt": "6.0.0",
     "bcryptjs": "2.4.3",
     "class-transformer": "0.5.1",
     "class-validator": "0.14.1",
@@ -61,9 +61,18 @@
   },
   "overrides": {
     "tmp": "0.2.7",
-    "multer": "2.2.0",
+    "multer": "2.5.0",
     "uuid": "11.1.1",
-    "js-yaml": "4.3.1",
-    "minimatch": "10.2.5"
+    "js-yaml": "4.3.3",
+    "minimatch": "10.2.5",
+    "tar": "8.2.3",
+    "mysql2": "^3.25.0",
+    "unzipper": "0.12.5",
+    "cross-spawn": "7.1.2",
+    "browserslist": "4.30.0",
+    "brace-expansion": "5.1.6",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

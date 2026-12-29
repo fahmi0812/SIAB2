@@ -84,6 +84,11 @@
     "@typescript/native": "npm:typescript@7.1.2"
   },
   "overrides": {
-    "minimatch": "10.2.5"
+    "minimatch": "10.2.5",
+    "tar": "8.2.3",
+    "mysql2": "^3.25.0",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }
