@@ -1,6 +1,6 @@
 [Unit]
 Description=SchoolHub periodic smoke monitor
-After=network-online.target schoolhub-cloudflared-trial.service
+After=network-online.target
 Wants=network-online.target
 
 [Service]

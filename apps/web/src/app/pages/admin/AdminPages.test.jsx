@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setRiskConfirmHandler } from '../../confirm';
 import { AndroidApkUpdatePage, AuditPage, DevicesPage, DumasPage, EarlyCheckoutEmergencyPage, LiveMonitorPage, MasterDataPage, PersonnelLeaveReviewPage, ReportsPage, SchedulePage, SessionsPage, SettingsPage, StudentDailyCompletenessPage, REPORT_FORMAT_OPTIONS, buildOfficialReportExportPath, buildWindowsCsv, formatReportPeriod, sanitizeSpreadsheetCell } from './AdminPages.jsx';
 
@@ -927,6 +927,14 @@ function scheduleCard(title) {
 }
 
 describe('Wave B jadwal kelas', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-09-15T08:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it('membuat semester lengkap dan mengubah ISO date menjadi value Jakarta saat edit', async () => {
     const requests = [];
     const jakartaSemester = { ...waveBSemester, startsAt: '2026-06-30T17:00:00.000Z', endsAt: '2026-12-20T00:00:00.000Z' };
