@@ -9,18 +9,18 @@
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit",
     "prisma:generate": "node ../../scripts/generate_api_prisma_client.mjs",
-    "prisma:migrate": "prisma migrate deploy --schema ../../prisma/schema.prisma",
+    "prisma:migrate": "prisma7 migrate deploy --config ../../prisma7.config.ts",
     "test": "jest --runInBand",
     "test:watch": "jest --watch"
   },
   "dependencies": {
     "@nestjs/common": "12.7.6",
-    "@nestjs/config": "4.0.4",
+    "@nestjs/config": "12.1.2",
     "@nestjs/core": "12.7.6",
-    "@nestjs/jwt": "11.0.0",
-    "@nestjs/passport": "11.0.3",
+    "@nestjs/jwt": "12.0.6",
+    "@nestjs/passport": "12.0.3",
     "@nestjs/platform-express": "12.7.6",
-    "@prisma/client": "5.22.0",
+    "@prisma/client": "^7.10.1",
     "@schoolhub/shared": "file:../../packages/shared",
     "bcrypt": "5.1.1",
     "bcryptjs": "2.4.3",
@@ -35,7 +35,10 @@
     "prisma": "^8.0.1",
     "redis": "^4.7.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.1"
+    "rxjs": "7.8.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/prisma7": "^7.10.1",
+    "pg": "^8.22.0"
   },
   "devDependencies": {
     "@types/bcrypt": "5.0.2",
@@ -45,13 +48,16 @@
     "@types/node": "22.10.2",
     "@types/passport-jwt": "4.0.1",
     "@types/pdfkit": "^0.17.6",
-    "@typescript-eslint/eslint-plugin": "8.18.2",
-    "@typescript-eslint/parser": "8.18.2",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
     "eslint": "9.39.4",
     "jest": "^29.7.0",
-    "ts-jest": "^29.2.5",
     "ts-node-dev": "2.0.0",
-    "typescript": "7.1.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
+    "@types/pg": "^8.20.0",
+    "@typescript/native": "npm:typescript@7.1.2"
   },
   "overrides": {
     "tmp": "0.2.7",

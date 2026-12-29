@@ -115,7 +115,7 @@ describe('doc-worker Rust bridge', () => {
     expect(rendered.extension).toBe('xlsx');
 
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(rendered.buffer);
+    await workbook.xlsx.load(rendered.buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
 
     expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(['Laporan Resmi', 'Metadata']);
 

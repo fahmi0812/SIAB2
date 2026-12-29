@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { AccessController } from './access.controller';
 import { AuthController } from './auth.controller';
@@ -26,7 +26,7 @@ function jwtAudience() {
     JwtModule.register({
       global: true,
       secret: jwtSecret(),
-      signOptions: { expiresIn: process.env.JWT_EXPIRES_IN ?? '8h', issuer: jwtIssuer(), audience: jwtAudience(), algorithm: 'HS256' }
+      signOptions: { expiresIn: (process.env.JWT_EXPIRES_IN ?? '8h') as NonNullable<JwtSignOptions['expiresIn']>, issuer: jwtIssuer(), audience: jwtAudience(), algorithm: 'HS256' }
     })
   ],
   providers: [AuthService, JwtStrategy],

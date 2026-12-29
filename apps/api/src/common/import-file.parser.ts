@@ -92,7 +92,7 @@ function detectHeaderRow(sheet: ExcelJS.Worksheet) {
 
 async function parseXlsx(buffer: Buffer): Promise<ImportRow[]> {
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(buffer);
+  await workbook.xlsx.load(buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
   const rows: ImportRow[] = [];
 
   for (const sheet of workbook.worksheets) {

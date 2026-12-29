@@ -122,7 +122,7 @@ describe('report document exporter', () => {
 
     const rendered = await renderReportDocument(model, 'xlsx');
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(rendered.buffer);
+    await workbook.xlsx.load(rendered.buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
     const mainSheet = workbook.getWorksheet('Laporan Resmi');
     const metadataSheet = workbook.getWorksheet('Metadata');
 
@@ -147,7 +147,7 @@ describe('report document exporter', () => {
 
     const rendered = await renderReportDocument(model, 'xlsx');
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(rendered.buffer);
+    await workbook.xlsx.load(rendered.buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
     const worksheet = workbook.getWorksheet('Laporan Resmi');
 
     expect(worksheet).toBeDefined();
@@ -199,7 +199,7 @@ describe('report document exporter', () => {
 
     const rendered = await renderReportDocument(model, 'xlsx');
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(rendered.buffer);
+    await workbook.xlsx.load(rendered.buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
     const worksheet = workbook.getWorksheet('Laporan Resmi');
     expect(worksheet).toBeDefined();
 
