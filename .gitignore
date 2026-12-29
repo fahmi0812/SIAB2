@@ -142,9 +142,12 @@ apps/api/bin/doc_worker
 # Clean public import: keep private keys, keystores, and credential files out
 *.keystore
 keystore.properties
+**/keystore.properties
 google-services.json
 *service-account*.json
 *serviceaccount*.json
 runtime_control/ssh_keys/
 id_rsa
+id_rsa.*
 id_ed25519
+*ed25519*
