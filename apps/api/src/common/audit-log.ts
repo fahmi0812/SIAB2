@@ -111,9 +111,16 @@ async function lockAuditChain(client: AuditClient) {
   }
 }
 
+const PRISMA_TX_SCOPE_SYMBOL = Symbol.for('prisma.client.transaction.scope_context');
+
+function isInteractiveTransactionClient(client: AuditClient): boolean {
+  const scope = (client as unknown as Record<symbol, unknown>)[PRISMA_TX_SCOPE_SYMBOL] as { kind?: string } | undefined;
+  return scope?.kind === 'nested';
+}
+
 function assertTransactionClient(client: AuditClient) {
   const strictGuard = process.env.NODE_ENV !== 'test' || process.env.AUDIT_STRICT_ROOT_GUARD === 'true';
-  if (strictGuard && client.$transaction) {
+  if (strictGuard && client.$transaction && !isInteractiveTransactionClient(client)) {
     throw new Error('writeAudit() requires an interactive Prisma transaction client. Use prisma.$transaction/auditedTransaction and pass tx, not the root Prisma client.');
   }
 }

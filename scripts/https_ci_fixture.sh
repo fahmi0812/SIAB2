@@ -161,8 +161,9 @@ done
 
 
 node <<'NODE'
+const { PrismaPg } = require('@prisma/adapter-pg');
 const { PrismaClient, SessionStatus } = require('@prisma/client');
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 function jakartaDateKey(value) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 }
