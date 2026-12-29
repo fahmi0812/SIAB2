@@ -18,7 +18,7 @@ async function run() {
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page = await context.newPage();
-    await page.goto('https://preferences-nail-division-needle.trycloudflare.com/login');
+    await page.goto('http://127.0.0.1:8080/login');
     await page.waitForTimeout(2500);
     await screenshot(page, 'prod-login-dark');
     await context.close();
@@ -32,7 +32,7 @@ async function run() {
       localStorage.setItem('schoolhub_theme', 'light');
       document.documentElement.setAttribute('data-theme', 'light');
     });
-    await page.goto('https://preferences-nail-division-needle.trycloudflare.com/login');
+    await page.goto('http://127.0.0.1:8080/login');
     await page.waitForTimeout(2500);
     await screenshot(page, 'prod-login-light');
     await context.close();
@@ -42,7 +42,7 @@ async function run() {
   {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
-    await page.goto('https://preferences-nail-division-needle.trycloudflare.com/login');
+    await page.goto('http://127.0.0.1:8080/login');
     await page.waitForTimeout(2500);
     await screenshot(page, 'prod-login-mobile-dark');
     await context.close();
