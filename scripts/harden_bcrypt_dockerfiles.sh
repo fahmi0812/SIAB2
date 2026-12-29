@@ -14,5 +14,6 @@ harden_dockerfile() {
   fi
 }
 
-harden_dockerfile apps/api/node_modules/bcrypt/Dockerfile
-harden_dockerfile apps/api/node_modules/bcrypt/Dockerfile-alpine
+bcrypt_dir=${1:-apps/api/node_modules/bcrypt}
+harden_dockerfile "$bcrypt_dir/Dockerfile"
+harden_dockerfile "$bcrypt_dir/Dockerfile-alpine"

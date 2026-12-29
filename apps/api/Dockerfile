@@ -45,6 +45,7 @@ COPY scripts ../../scripts
 RUN npm run prisma:generate
 RUN npm run build
 RUN npm prune --omit=dev
+RUN bash ../../scripts/harden_bcrypt_dockerfiles.sh node_modules/bcrypt
 
 FROM node:24-bookworm-slim
 WORKDIR /app/apps/api

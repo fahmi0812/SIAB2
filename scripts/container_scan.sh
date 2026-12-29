@@ -38,7 +38,7 @@ print_trivy_findings() {
   ' "$report"
 }
 
-bash scripts/harden_bcrypt_dockerfiles.sh
+bash scripts/harden_bcrypt_dockerfiles.sh apps/api/node_modules/bcrypt
 
 set +e
 trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed --ignorefile .trivyignore.yaml --exit-code 1 --format json --output artifacts/security/trivy-fs.json .
