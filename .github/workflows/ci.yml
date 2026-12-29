@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -80,6 +80,22 @@ jobs:
       - run: npm run typecheck:all
       - run: npm run lint:all
       - run: npm run lint --prefix apps/worker
+      - name: Cache Rust doc_worker build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            rust/siab2-doc-rs/target/
+          key: ${{ runner.os }}-doc-worker-1.86-${{ hashFiles('rust/siab2-doc-rs/Cargo.lock') }}
+      - name: Build Rust doc_worker binary
+        run: |
+          rustup toolchain install 1.86.0 --profile minimal
+          cargo +1.86.0 build --release --locked --manifest-path rust/siab2-doc-rs/Cargo.toml
+          mkdir -p apps/api/bin
+          cp rust/siab2-doc-rs/target/release/doc_worker apps/api/bin/doc_worker
+          chmod +x apps/api/bin/doc_worker
       - run: npm run test:api
       - run: npm run test:web
       - run: npm run audit:preflight-chain -- --json=artifacts/audit/audit-chain-preflight-after-unit-tests.json
@@ -115,7 +131,7 @@ jobs:
       - name: Validate Gradle wrapper
         run: |
           test -x apps/android-reader/gradlew
-          grep -q 'https\\://services.gradle.org/distributions/gradle-8.13-bin.zip' apps/android-reader/gradle/wrapper/gradle-wrapper.properties
+          grep -q 'https\\://services.gradle.org/distributions/gradle-8.14.3-bin.zip' apps/android-reader/gradle/wrapper/gradle-wrapper.properties
       - name: Android static security, lint, tests, and debug build
         run: bash scripts/android_release_security.sh
       - if: always()
@@ -447,6 +463,8 @@ jobs:
           java-version: '17'
           cache: gradle
       - run: npm ci && npm ci --prefix apps/api && npm ci --prefix apps/web && npm ci --prefix apps/worker
+      - name: Install ripgrep for secret scan
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
       - run: npm run security:secrets
       - run: npm run security:license
       - run: npm run security:risk-acceptance

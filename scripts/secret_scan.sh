@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if ! command -v rg >/dev/null 2>&1; then
+  echo 'ripgrep (rg) is required for scripts/secret_scan.sh' >&2
+  exit 1
+fi
 mkdir -p artifacts/security
 patterns='(AKIA[0-9A-Z]{16}|-----BEGIN (RSA|OPENSSH|EC|DSA|PRIVATE) KEY-----|ghp_[A-Za-z0-9_]{36,}|github_pat_[A-Za-z0-9_]{82,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35})'
 current_report=artifacts/security/secret-scan-current.txt
