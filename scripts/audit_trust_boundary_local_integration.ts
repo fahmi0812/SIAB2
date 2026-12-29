@@ -157,9 +157,25 @@ function copyPreBoundaryMigrations(tempRoot: string) {
 }
 
 function runMigrations(prismaDirectory: string, args: string[], databaseUrl: string) {
-  const prismaBin = resolve(__dirname, '..', 'node_modules', '.bin', 'prisma');
-  execFileSync(prismaBin, args, {
-    cwd: dirname(prismaDirectory),
+  const prismaBin = resolve(__dirname, '..', 'node_modules', '.bin', 'prisma7');
+  const workDir = dirname(prismaDirectory);
+  const configPath = join(workDir, 'prisma7.config.mjs');
+  writeFileSync(
+    configPath,
+    "export default { schema: 'prisma/schema.prisma', migrations: { path: 'prisma/migrations' }, datasource: { url: process.env.DIRECT_URL || process.env.DATABASE_URL } };\n",
+    'utf8'
+  );
+  const normalizedArgs: string[] = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--schema' || args[i] === '--config') {
+      normalizedArgs.push('--config', configPath);
+      i += 1;
+    } else {
+      normalizedArgs.push(args[i]);
+    }
+  }
+  execFileSync(prismaBin, normalizedArgs, {
+    cwd: workDir,
     // Temp directory contains no .env. URL passed only after local guards succeed.
     env: { ...process.env, DATABASE_URL: databaseUrl, DIRECT_URL: databaseUrl },
     stdio: 'inherit'
