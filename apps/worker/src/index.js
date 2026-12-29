@@ -58,7 +58,7 @@ const jobDefinitions = [
   {
     queueName,
     name: 'auto-missed',
-    jobId: 'repeat:auto-missed',
+    jobId: 'repeat-auto-missed',
     url: missedUrl,
     intervalMs: autoMissedIntervalMs,
     maxRepairs: 1
@@ -66,7 +66,7 @@ const jobDefinitions = [
   {
     queueName,
     name: 'reconciliation',
-    jobId: 'repeat:reconciliation',
+    jobId: 'repeat-reconciliation',
     url: reconcileUrl,
     intervalMs: reconcileIntervalMs,
     maxRepairs: 1
@@ -182,20 +182,22 @@ async function scheduleRepeatableJobs() {
   }
 
   const repeatableJobs = await withBoundedRetry(
-    () => queue.getRepeatableJobs(),
+    () => queue.getJobSchedulers(),
     { attempts: 3, delayMs: 100, logger: schedulerLog }
   );
   const missingDefinitions = findMissingExpectedDefinitions(repeatableJobs, jobDefinitions, queueName);
 
   for (const definition of missingDefinitions) {
     await withBoundedRetry(
-      () => queue.add(definition.name, { scheduledBy: 'schoolhub-worker' }, {
-        jobId: definition.jobId,
-        repeat: repeatOptions(definition),
-        attempts,
-        backoff: { type: 'exponential', delay: Number(process.env.WORKER_JOB_BACKOFF_MS || '5000') },
-        removeOnComplete: { count: 1000 },
-        removeOnFail: { count: 1000 }
+      () => queue.upsertJobScheduler(definition.jobId, repeatOptions(definition), {
+        name: definition.name,
+        data: { scheduledBy: 'schoolhub-worker' },
+        opts: {
+          attempts,
+          backoff: { type: 'exponential', delay: Number(process.env.WORKER_JOB_BACKOFF_MS || '5000') },
+          removeOnComplete: { count: 1000 },
+          removeOnFail: { count: 1000 }
+        }
       }),
       { attempts: 3, delayMs: 100, logger: schedulerLog, scheduleName: definition.name }
     );

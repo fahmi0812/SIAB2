@@ -357,33 +357,33 @@ test('BullMQ integration removes and recreates exact repeatable schedules withou
   });
 
   try {
-    await queue.add(target.name, { scheduledBy: 'integration-test' }, { jobId: target.jobId, repeat: target.repeat });
-    await queue.add(unrelated.name, { scheduledBy: 'integration-test' }, { jobId: unrelated.jobId, repeat: unrelated.repeat });
+    await queue.upsertJobScheduler(target.jobId, target.repeat, { name: target.name, data: { scheduledBy: 'integration-test' } });
+    await queue.upsertJobScheduler(unrelated.jobId, unrelated.repeat, { name: unrelated.name, data: { scheduledBy: 'integration-test' } });
 
-    const initial = await queue.getRepeatableJobs();
+    const initial = await queue.getJobSchedulers();
     assert.equal(countExactRepeatables(initial, target), 1);
     assert.equal(initial.some((job) => job.name === unrelated.name), true);
 
-    const removed = await queue.removeRepeatable(target.name, target.repeat, target.jobId);
+    const removed = await queue.removeJobScheduler(target.jobId);
     assert.equal(removed, true);
 
-    const afterRemoval = await queue.getRepeatableJobs();
+    const afterRemoval = await queue.getJobSchedulers();
     assert.equal(countExactRepeatables(afterRemoval, target), 0);
     assert.equal(afterRemoval.some((job) => job.name === unrelated.name), true);
 
     const missing = findMissingExpectedDefinitions(afterRemoval, [target], queueName);
     assert.deepEqual(missing.map((item) => item.name), [target.name]);
     for (const item of missing) {
-      await queue.add(item.name, { scheduledBy: 'integration-test' }, { jobId: item.jobId, repeat: item.repeat });
+      await queue.upsertJobScheduler(item.jobId, item.repeat, { name: item.name, data: { scheduledBy: 'integration-test' } });
     }
 
-    const afterRecreate = await queue.getRepeatableJobs();
+    const afterRecreate = await queue.getJobSchedulers();
     assert.equal(countExactRepeatables(afterRecreate, target), 1);
     assert.equal(afterRecreate.some((job) => job.name === unrelated.name), true);
 
     const missingOnSecondStartup = findMissingExpectedDefinitions(afterRecreate, [target], queueName);
     assert.deepEqual(missingOnSecondStartup, []);
-    assert.equal(countExactRepeatables(await queue.getRepeatableJobs(), target), 1);
+    assert.equal(countExactRepeatables(await queue.getJobSchedulers(), target), 1);
   } finally {
     await queue.obliterate({ force: true }).catch(() => null);
     await queue.close();
