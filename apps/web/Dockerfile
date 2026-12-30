@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /workspace/apps/web
 
 COPY packages/shared ../../packages/shared

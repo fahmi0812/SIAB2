@@ -9,6 +9,7 @@
  *   DATABASE_URL=... npx ts-node --compiler-options '{"module":"CommonJS"}' scripts/audit_reporting_identity.ts
  */
 import { createHash } from 'node:crypto';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, Role } from '@prisma/client';
 
 const PERSONNEL_ROLES = [
@@ -177,7 +178,7 @@ async function main() {
     return;
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   try {
     const accounts = await prisma.user.findMany({
       where: { role: { in: PERSONNEL_ROLES } },

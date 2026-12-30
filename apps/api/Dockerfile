@@ -19,14 +19,14 @@ RUN apt-get update \
   && test -x /opt/android-sdk/build-tools/35.0.0/apksigner \
   && rm -rf /tmp/build-tools.zip /tmp/android-build-tools
 
-FROM rust:1.86-slim-bookworm AS rust-doc-builder
+FROM rust:1.89-slim-bookworm AS rust-doc-builder
 WORKDIR /build/rust/siab2-doc-rs
 COPY rust/siab2-doc-rs/Cargo.toml rust/siab2-doc-rs/Cargo.lock ./
 COPY rust/siab2-doc-rs/src ./src
 RUN CARGO_BUILD_JOBS=2 cargo build --release --locked \
   && install -m 0755 target/release/doc_worker /usr/local/bin/doc_worker
 
-FROM node:20-bookworm-slim AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /workspace/apps/api
 
 RUN apt-get update \
@@ -39,13 +39,15 @@ RUN npm ci
 
 COPY apps/api ./
 COPY prisma ../../prisma
+COPY prisma7.config.ts ../../prisma7.config.ts
 COPY scripts ../../scripts
 
 RUN npm run prisma:generate
 RUN npm run build
 RUN npm prune --omit=dev
+RUN bash ../../scripts/harden_bcrypt_dockerfiles.sh node_modules/bcrypt
 
-FROM node:20-bookworm-slim
+FROM node:24-bookworm-slim
 WORKDIR /app/apps/api
 ENV NODE_ENV=production \
     ANDROID_AAPT_PATH=/opt/android-sdk/build-tools/35.0.0/aapt \
@@ -73,6 +75,7 @@ RUN find ./assets -type d -exec chmod 755 {} + \
   && /opt/android-sdk/build-tools/35.0.0/apksigner version \
   && test -x /usr/local/bin/doc_worker
 COPY --from=build /workspace/prisma ./prisma
+COPY --from=build /workspace/prisma7.config.ts ./prisma7.config.ts
 
 USER node
 EXPOSE 3000

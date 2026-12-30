@@ -1,3 +1,4 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, Role } from '@prisma/client';
 import { hashPassword } from '../common/password-hash';
 import { auditedTransaction } from '../common/audit-log';
@@ -183,7 +184,7 @@ function hasFlag(name: string) {
 }
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   try {
     const result = await ensureProductionAdmin(prisma, { checkOnly: hasFlag('--check-only') });
     console.log(JSON.stringify({

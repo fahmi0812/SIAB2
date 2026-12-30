@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { approveAuditTrustBoundary } from '../apps/api/src/modules/security/audit-trust-boundary.approval';
 import { canonicalize } from '../apps/api/src/modules/security/canonical-json';
@@ -21,9 +22,10 @@ export type LocalDatabaseUrlValidation =
   | { ok: false; reason: string };
 
 function isLoopbackAddress(address: string) {
-  if (address === '::1') return true;
-  const family = isIP(address);
-  if (family === 4) return address.startsWith('127.');
+  const normalized = address.replace(/\/\d+$/, '');
+  if (normalized === '::1') return true;
+  const family = isIP(normalized);
+  if (family === 4) return normalized.startsWith('127.');
   return false;
 }
 
@@ -110,7 +112,28 @@ async function getSafeLocalDatabaseUrl(): Promise<LocalDatabaseUrlValidation> {
 
 function sanitizeIntegrationDetail(detail: string | undefined) {
   const match = /^approved=(\d+);rejected=(\d+)$/.exec(detail ?? '');
-  return match ? `approved=${match[1]};rejected=${match[2]}` : undefined;
+  if (match) return `approved=${match[1]};rejected=${match[2]}`;
+  if (!detail) return undefined;
+  if (/postgres(?:ql)?:\/\//i.test(detail)) return undefined;
+  const sanitized = detail
+    .replace(/postgres(?:ql)?:\/\/[^\s'"]+/gi, '[redacted-db-url]')
+    .replace(/\b(password|passwd|pwd|secret|token|authorization)\b\s*[:=]\s*[^\s&]+/gi, '$1=[redacted]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 300);
+  if (!sanitized) return undefined;
+  if (/postgresql:\/\//i.test(sanitized) || /\bpassword\b/i.test(sanitized)) return undefined;
+  return sanitized;
+}
+
+function describeIntegrationError(error: unknown) {
+  if (error instanceof Error) {
+    const execError = error as Error & { stderr?: string | Buffer; stdout?: string | Buffer };
+    const stderr = execError.stderr ? String(execError.stderr).trim() : '';
+    const stdout = execError.stdout ? String(execError.stdout).trim() : '';
+    return [error.message, stderr, stdout].filter(Boolean).join(' ');
+  }
+  return String(error);
 }
 
 export function createSanitizedLocalIntegrationReport(status: string, executed: boolean, results: Result[]) {
@@ -156,13 +179,37 @@ function copyPreBoundaryMigrations(tempRoot: string) {
 }
 
 function runMigrations(prismaDirectory: string, args: string[], databaseUrl: string) {
-  const prismaBin = resolve(__dirname, '..', 'node_modules', '.bin', 'prisma');
-  execFileSync(prismaBin, args, {
-    cwd: dirname(prismaDirectory),
-    // Temp directory contains no .env. URL passed only after local guards succeed.
-    env: { ...process.env, DATABASE_URL: databaseUrl, DIRECT_URL: databaseUrl },
-    stdio: 'inherit'
-  });
+  const prismaBin = resolve(__dirname, '..', 'node_modules', '.bin', 'prisma7');
+  const workDir = dirname(prismaDirectory);
+  const configPath = join(workDir, 'prisma7.config.mjs');
+  writeFileSync(
+    configPath,
+    "export default { schema: 'prisma/schema.prisma', migrations: { path: 'prisma/migrations' }, datasource: { url: process.env.DIRECT_URL || process.env.DATABASE_URL } };\n",
+    'utf8'
+  );
+  const normalizedArgs: string[] = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--schema' || args[i] === '--config') {
+      normalizedArgs.push('--config', configPath);
+      i += 1;
+    } else {
+      normalizedArgs.push(args[i]);
+    }
+  }
+  try {
+    execFileSync(prismaBin, normalizedArgs, {
+      cwd: workDir,
+      // Temp directory contains no .env. URL passed only after local guards succeed.
+      env: { ...process.env, DATABASE_URL: databaseUrl, DIRECT_URL: databaseUrl },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+  } catch (error) {
+    const execError = error as Error & { stdout?: string; stderr?: string };
+    if (execError.stdout) process.stdout.write(execError.stdout);
+    if (execError.stderr) process.stderr.write(execError.stderr);
+    throw error;
+  }
 }
 
 function addTrustBoundaryMigration(prismaDirectory: string) {
@@ -172,7 +219,7 @@ function addTrustBoundaryMigration(prismaDirectory: string) {
 
 function migrateLocalTestDatabase(prismaDirectory: string, schemaPath: string, databaseUrl: string) {
   addTrustBoundaryMigration(prismaDirectory);
-  runMigrations(prismaDirectory, ['migrate', 'deploy', '--schema', schemaPath], databaseUrl);
+  runMigrations(prismaDirectory, ['migrate', 'deploy', '--config', 'prisma7.config.ts'], databaseUrl);
 }
 
 async function expectRejected(name: string, task: () => Promise<unknown>, results: Result[]) {
@@ -194,7 +241,7 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     return;
   }
 
-  const connectionGuard = new PrismaClient({ datasources: { db: { url: target.url } } });
+  const connectionGuard = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
   try {
     if (!await verifyConnectedTestServer(connectionGuard, target.databaseName)) {
       const report = createSanitizedLocalIntegrationReport('SKIPPED_CONNECTED_SERVER_NOT_APPROVED', false, []);
@@ -228,7 +275,7 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     runMigrations(localPrismaDirectory, ['migrate', 'deploy', '--schema', schemaPath], target.url);
     integrationStage = 'empty_database_boundary_migration';
     migrateLocalTestDatabase(localPrismaDirectory, schemaPath, target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     results.push({
       name: 'migration_empty_database_creates_no_audit_rows',
       ok: (await prisma.auditEntry.count()) === 0 && (await prisma.auditChainEpoch.count()) === 0 && (await prisma.auditIntegrityIncident.count()) === 0
@@ -239,8 +286,8 @@ export async function runAuditTrustBoundaryLocalIntegration() {
     // Reset executes only after URL, DNS, confirmation, and connected-server checks succeed.
     integrationStage = 'populated_database_reset';
     rmSync(join(localPrismaDirectory, 'migrations', TRUST_BOUNDARY_MIGRATION), { recursive: true, force: true });
-    runMigrations(localPrismaDirectory, ['migrate', 'reset', '--force', '--skip-generate', '--skip-seed', '--schema', schemaPath], target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    runMigrations(localPrismaDirectory, ['migrate', 'reset', '--force', '--schema', schemaPath], target.url);
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     const firstPayload = canonicalize({ action: 'synthetic.audit.1' }) as Prisma.InputJsonValue;
     const firstHash = hashAuditEntry(null, firstPayload);
     const secondPayload = canonicalize({ action: 'synthetic.audit.2' }) as Prisma.InputJsonValue;
@@ -267,13 +314,13 @@ export async function runAuditTrustBoundaryLocalIntegration() {
 
     integrationStage = 'populated_database_boundary_migration';
     migrateLocalTestDatabase(localPrismaDirectory, schemaPath, target.url);
-    prisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     const historicalAfter = await prisma.auditEntry.findMany({ orderBy: { sequence: 'asc' } });
     const historicalAfterBytes = JSON.stringify(historicalAfter, (_key, value) => typeof value === 'bigint' ? value.toString() : value);
     results.push({ name: 'migration_populated_database_preserves_historical_audit_rows_byte_equivalent', ok: historicalBeforeBytes === historicalAfterBytes });
 
     const approvalInput = { incidentCode: 'AUDIT_BOUNDARY_LOCAL_TEST', expectedLatestSequence: 2n, expectedLastTrustedSequence: 1n, approvalReference: 'CHG-AUDIT-LOCAL-001', dryRun: false, confirm: true };
-    competingPrisma = new PrismaClient({ datasources: { db: { url: target.url } } });
+    competingPrisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: target.url }) });
     integrationStage = 'concurrent_approval';
     const approvalSettlements = await Promise.allSettled([
       approveAuditTrustBoundary(prisma as never, approvalInput),
@@ -308,8 +355,10 @@ export async function runAuditTrustBoundaryLocalIntegration() {
         boundaryCommitment: 'local-overlap-commitment', approvalReference: 'CHG-AUDIT-LOCAL-002', approvedAt: new Date(), activeEpochId: epochTwo.id
       }
     }), results);
-  } catch {
-    results.push({ name: `local_integration_${integrationStage}`, ok: false, detail: 'LOCAL_INTEGRATION_EXECUTION_FAILED' });
+  } catch (error) {
+    const detail = describeIntegrationError(error);
+    console.error(detail);
+    results.push({ name: `local_integration_${integrationStage}`, ok: false, detail });
   } finally {
     await competingPrisma?.$disconnect();
     await prisma?.$disconnect();

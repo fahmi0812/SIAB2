@@ -18,6 +18,7 @@
  */
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import {
   PrismaClient,
   ReconciliationStatus,
@@ -94,7 +95,7 @@ async function main() {
     }
   }
 
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const report: Record<string, unknown> = {
     mode: apply ? 'apply' : 'preflight',
     reason: REASON,

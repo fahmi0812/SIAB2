@@ -1,9 +1,10 @@
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, Role } from '@prisma/client';
 import { hashPassword } from '../common/password-hash';
 import { auditedTransaction } from '../common/audit-log';
 import { validateAdminUsername, validateInitialPassword } from './ensure-admin';
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
 function envValue(name: string) {
   return process.env[name]?.trim() ?? '';

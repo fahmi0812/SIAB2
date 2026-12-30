@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 import { verifyAuditTrustBoundary } from '../apps/api/src/modules/security/audit-trust-boundary.core';
 import {
@@ -53,7 +54,7 @@ async function appendQueryCheck<T extends Record<string, unknown>>(
 }
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const outputPath = resolve(argValue('--json', 'artifacts/preflight/post-migration-verify.json'));
   const checks: CheckResult[] = [];
 

@@ -228,7 +228,13 @@ function prepareLegacyPrismaDir(scenarioName) {
   for (const migration of migrations) {
     cpSync(join(repoRoot, 'prisma/migrations', migration), join(dir, 'migrations', migration), { recursive: true });
   }
-  return join(dir, 'schema.prisma');
+  const configPath = join(dir, 'prisma7.config.mjs');
+  writeFileSync(
+    configPath,
+    "export default { schema: 'schema.prisma', migrations: { path: 'migrations' }, datasource: { url: process.env.DIRECT_URL || process.env.DATABASE_URL } };\n",
+    'utf8'
+  );
+  return configPath;
 }
 
 function assertFixtureIsReal(fixture) {
@@ -353,8 +359,8 @@ function runScenario(scenario, index) {
     createDatabase(dbName);
 
     stage = 'legacy_migrate_deploy';
-    const legacySchema = prepareLegacyPrismaDir(scenario.name);
-    const legacyDeploy = run('npx', ['prisma', 'migrate', 'deploy', '--schema', legacySchema], { env: { DATABASE_URL: dbUrl, DIRECT_URL: dbUrl } });
+    const legacyConfig = prepareLegacyPrismaDir(scenario.name);
+    const legacyDeploy = run('npx', ['prisma7', 'migrate', 'deploy', '--config', legacyConfig], { env: { DATABASE_URL: dbUrl, DIRECT_URL: dbUrl } });
     logs.push({ stage, status: legacyDeploy.status, output: legacyDeploy.output });
 
     stage = 'load_fixture';
@@ -379,7 +385,7 @@ function runScenario(scenario, index) {
     }
 
     stage = 'full_migrate_deploy';
-    deployResult = run('npx', ['prisma', 'migrate', 'deploy', '--schema', join(repoRoot, 'prisma/schema.prisma')], {
+    deployResult = run('npx', ['prisma7', 'migrate', 'deploy', '--config', join(repoRoot, 'prisma7.config.ts')], {
       env: { DATABASE_URL: dbUrl, DIRECT_URL: dbUrl },
       allowFailure: scenario.expect === 'deploy_fail'
     });

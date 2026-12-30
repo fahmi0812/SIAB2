@@ -260,7 +260,7 @@ async function main() {
   }
 
   const excelRows = await loadAkunloginRows(filePath);
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const startedAt = new Date();
   const passwordsByUsername = new Map();
 

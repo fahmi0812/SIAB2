@@ -27,7 +27,7 @@ function sanitizeDefinitions(definitions, queueName) {
   for (const definition of definitions) {
     if (!definition || definition.queueName !== queueName) return [];
     if (typeof definition.name !== 'string' || !SAFE_NAME.test(definition.name)) return [];
-    if (typeof definition.jobId !== 'string' || definition.jobId !== `repeat:${definition.name}`) return [];
+    if (typeof definition.jobId !== 'string' || (definition.jobId !== `repeat-${definition.name}` && definition.jobId !== `repeat:${definition.name}`)) return [];
     const intervalMs = positiveInteger(definition.intervalMs);
     const maxRepairs = positiveInteger(definition.maxRepairs ?? 1);
     if (!intervalMs || intervalMs < 5000 || intervalMs > 24 * 60 * 60 * 1000) return [];
@@ -135,7 +135,7 @@ async function readQueueState(queue, retryOptions) {
 }
 
 async function readRepeatables(queue, retryOptions) {
-  return withBoundedRetry(() => queue.getRepeatableJobs(), retryOptions);
+  return withBoundedRetry(() => (typeof queue.getJobSchedulers === 'function' ? queue.getJobSchedulers() : queue.getRepeatableJobs()), retryOptions);
 }
 
 async function repairStaleRepeatables(queue, definitions, options = {}) {
@@ -181,7 +181,7 @@ async function repairStaleRepeatables(queue, definitions, options = {}) {
     }
 
     const removed = await withBoundedRetry(
-      () => queue.removeRepeatable(definition.name, definition.repeat, definition.jobId),
+      () => (typeof queue.removeJobScheduler === 'function' ? queue.removeJobScheduler(definition.jobId) : queue.removeRepeatable(definition.name, definition.repeat, definition.jobId)),
       { ...retryOptions, scheduleName: definition.name }
     );
     if (!removed) {

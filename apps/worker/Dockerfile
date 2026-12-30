@@ -1,4 +1,4 @@
-FROM node:20-alpine
+FROM node:24-alpine
 WORKDIR /app
 
 RUN apk upgrade --no-cache && rm -rf /var/cache/apk/*

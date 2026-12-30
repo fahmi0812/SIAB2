@@ -14,11 +14,11 @@
     "html2canvas": "^1.4.1",
     "jspdf": "^4.1.0",
     "lucide-react": "^0.563.0",
-    "papaparse": "^5.5.3",
+    "papaparse": "^5.7.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.18.1",
+    "react-router-dom": "^7.18.8",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
@@ -37,7 +37,7 @@
   },
   "overrides": {
     "@babel/core": "7.29.6",
-    "dompurify": "3.4.12",
+    "dompurify": "3.5.2",
     "js-yaml": "4.3.0",
     "minimatch": "10.2.5"
   }

@@ -6,8 +6,8 @@
     "packages/*"
   ],
   "scripts": {
-    "prisma:generate": "prisma generate --schema prisma/schema.prisma && npm run prisma:generate --prefix apps/api",
-    "prisma:migrate": "prisma migrate deploy --schema prisma/schema.prisma",
+    "prisma:generate": "prisma7 generate --config prisma7.config.ts && npm run prisma:generate --prefix apps/api && prisma contract emit",
+    "prisma:migrate": "prisma7 migrate deploy --config prisma7.config.ts",
     "prisma:seed": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts",
     "typecheck": "npm run typecheck:all",
     "test:unit": "npm run test:api && npm run test:web && npm run test --prefix apps/worker",
@@ -68,15 +68,27 @@
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
-    "bcryptjs": "^3.0.3"
+    "bcryptjs": "^3.0.3",
+    "@prisma/adapter-pg": "^7.10.1",
+    "pg": "^8.22.0"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "prisma": "^8.0.1",
     "ts-node": "10.9.2",
-    "typescript": "7.1.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "@prisma/prisma7": "^7.10.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@types/pg": "^8.20.0",
+    "temporal-polyfill": "^1.0.8",
+    "@typescript/native": "npm:typescript@7.1.2"
   },
   "overrides": {
-    "minimatch": "10.2.5"
+    "minimatch": "10.2.5",
+    "tar": "8.2.3",
+    "mysql2": "^3.25.0",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

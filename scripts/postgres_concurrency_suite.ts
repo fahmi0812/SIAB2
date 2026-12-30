@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import {
   AttendanceConfirmationSource,
   AttendanceReviewState,
@@ -76,7 +77,7 @@ async function concurrentTransactions<T>(
   isolationLevel: Prisma.TransactionIsolationLevel = Prisma.TransactionIsolationLevel.ReadCommitted
 ) {
   const barrier = new TransactionBarrier();
-  const clients = Array.from({ length: participants }, () => new PrismaClient());
+  const clients = Array.from({ length: participants }, () => new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) }));
   try {
     return await Promise.allSettled(clients.map((client, index) => client.$transaction(
       (tx) => handler(tx, index, (phase, count = participants) => barrier.wait(`${name}:${phase}`, count)),
@@ -206,7 +207,7 @@ async function setupBase(prisma: PrismaClient, prefix: string) {
 }
 
 async function main() {
-  const prisma = new PrismaClient();
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
   const outputPath = resolve(process.argv.find((arg) => arg.startsWith('--json='))?.slice('--json='.length) ?? 'artifacts/concurrency/postgres-concurrency.json');
   const prefix = id('pgconc');
   const results: Result[] = [];

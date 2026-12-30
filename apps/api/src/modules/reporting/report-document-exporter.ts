@@ -295,7 +295,7 @@ function addXlsxLetterhead(workbook: ExcelJS.Workbook, worksheet: ExcelJS.Worksh
   worksheet.getCell('A6').font = { size: 10, color: { argb: `FF${MUTED}` } };
 
   if (model.logo) {
-    const imageId = workbook.addImage({ buffer: model.logo, extension: 'jpeg' });
+    const imageId = workbook.addImage({ buffer: model.logo as unknown as Parameters<typeof workbook.addImage>[0]['buffer'], extension: 'jpeg' });
     worksheet.addImage(imageId, { tl: { col: 0, row: 0 }, ext: { width: 68, height: 68 } });
   }
 

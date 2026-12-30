@@ -973,7 +973,7 @@ where
     let formats = SheetFormats::new();
 
     {
-        let worksheet = workbook.add_worksheet_with_constant_memory();
+        let worksheet = workbook.add_worksheet_with_constant_memory()?;
         configure_report_page_and_columns(worksheet, &columns)?;
 
         // Strictly top-to-bottom row emission with single-row horizontal merges

@@ -116,7 +116,7 @@ services:
     cpus: ${MIGRATE_CPUS:-1.0}
     ulimits: *default-ulimits
     logging: *default-logging
-    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy", "--schema", "prisma/schema.prisma"]
+    command: ["node", "node_modules/@prisma/prisma7/build/prisma7.js", "migrate", "deploy", "--config", "prisma7.config.ts"]
     environment:
       NODE_ENV: production
       NODE_OPTIONS: --max-old-space-size=${MIGRATE_NODE_MAX_OLD_SPACE_MB:-512}
