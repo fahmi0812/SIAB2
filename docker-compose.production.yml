@@ -287,7 +287,7 @@ services:
       retries: 5
 
   reverse-proxy:
-    image: nginxinc/nginx-unprivileged:1.29-alpine
+    image: nginxinc/nginx-unprivileged:1.31-alpine
     container_name: schoolhub-nginx
     restart: unless-stopped
     read_only: true
