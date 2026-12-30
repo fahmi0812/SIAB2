@@ -19,7 +19,7 @@ RUN apt-get update \
   && test -x /opt/android-sdk/build-tools/35.0.0/apksigner \
   && rm -rf /tmp/build-tools.zip /tmp/android-build-tools
 
-FROM rust:1.89-slim-bookworm AS rust-doc-builder
+FROM rust:1.100-slim-bookworm AS rust-doc-builder
 WORKDIR /build/rust/siab2-doc-rs
 COPY rust/siab2-doc-rs/Cargo.toml rust/siab2-doc-rs/Cargo.lock ./
 COPY rust/siab2-doc-rs/src ./src
