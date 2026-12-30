@@ -24,7 +24,7 @@ module.exports = {
       }
     ]
   },
-  transformIgnorePatterns: ['/node_modules/(?!(@nestjs|uuid)/)'],
+  transformIgnorePatterns: ['/node_modules/(?!(@nestjs|uuid|pdfkit|fontkit|linebreak|png-js|unicode-properties|unicode-trie|brotli|dfa|restructure|fflate|@noble)/)'],
   moduleNameMapper: {
     '^@prisma/client$': '<rootDir>/node_modules/@prisma/client'
   },
