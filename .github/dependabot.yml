@@ -4,29 +4,248 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-root-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
+
   - package-ecosystem: npm
     directory: /apps/api
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-api-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
+
   - package-ecosystem: npm
     directory: /apps/web
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-web-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
+
   - package-ecosystem: npm
     directory: /apps/worker
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-worker-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /DataSekolah/generator-tanda-pengenal
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-datasekolah-generator-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: npm
+    directory: /Data Akun/generator-tanda-pengenal
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      npm-data-akun-generator-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
   - package-ecosystem: gradle
     directory: /apps/android-reader
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      gradle-android-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker
+    directories:
+      - /apps/api
+      - /apps/web
+      - /apps/worker
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      docker-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      docker-compose-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: cargo
+    directory: /rust/siab2-doc-rs
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      cargo-doc-rs-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: rust-toolchain
+    directory: /rust/siab2-doc-rs
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      rust-toolchain-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: pip
+    directory: /tools/apk-builder
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Asia/Jakarta
+    cooldown:
+      default-days: 7
+    groups:
+      pip-apk-builder-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
     open-pull-requests-limit: 5
