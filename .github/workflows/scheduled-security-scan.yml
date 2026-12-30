@@ -1,0 +1,84 @@
+name: Scheduled security scan
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/api/package-lock.json
+            apps/web/package-lock.json
+            apps/worker/package-lock.json
+            DataSekolah/generator-tanda-pengenal/package-lock.json
+            Data Akun/generator-tanda-pengenal/package-lock.json
+      - name: Install npm lockfile trees
+        run: |
+          npm ci
+          npm ci --prefix apps/api
+          npm ci --prefix apps/web
+          npm ci --prefix apps/worker
+          npm ci --prefix 'DataSekolah/generator-tanda-pengenal'
+          npm ci --prefix 'Data Akun/generator-tanda-pengenal'
+      - name: Install ripgrep, Trivy, and cargo-audit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ripgrep wget apt-transport-https gnupg lsb-release
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo gpg --dearmor -o /usr/share/keyrings/trivy.gpg
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install -y trivy
+          rustup toolchain install 1.89.0 --profile minimal
+          cargo +1.89.0 install cargo-audit --locked
+      - name: Run repository security checks
+        run: |
+          set -uo pipefail
+          status=0
+          run_check() {
+            local title=$1
+            shift
+            echo "=== ${title} ==="
+            if "$@"; then
+              echo "PASS: ${title}"
+            else
+              echo "FAIL: ${title}" >&2
+              status=1
+            fi
+          }
+          run_check 'npm audit root' npm audit --audit-level=high
+          run_check 'npm audit apps/api' npm audit --audit-level=high --prefix apps/api
+          run_check 'npm audit apps/web' npm audit --audit-level=high --prefix apps/web
+          run_check 'npm audit apps/worker' npm audit --audit-level=high --prefix apps/worker
+          run_check 'npm audit DataSekolah generator' npm audit --audit-level=high --prefix 'DataSekolah/generator-tanda-pengenal'
+          run_check 'npm audit Data Akun generator' npm audit --audit-level=high --prefix 'Data Akun/generator-tanda-pengenal'
+          run_check 'secret scan' npm run security:secrets
+          run_check 'container/Trivy scan' npm run security:container-scan
+          run_check 'cargo audit' cargo audit --file rust/siab2-doc-rs/Cargo.lock
+          if [[ "$status" -ne 0 ]]; then
+            echo 'One or more scheduled security checks failed. See findings above.' >&2
+            exit 1
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: scheduled-security-scan-artifacts
+          if-no-files-found: ignore
+          path: artifacts/
