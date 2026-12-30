@@ -13,7 +13,7 @@
   "dependencies": {
     "html2canvas": "^1.4.1",
     "jspdf": "^4.1.0",
-    "lucide-react": "^0.563.0",
+    "lucide-react": "^1.95.0",
     "papaparse": "^5.7.2",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
